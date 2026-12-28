@@ -31,6 +31,12 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | Failover | Switching to an alternative component or environment when the active one cannot serve the requirement. |
 | Availability | Whether the required operation can be completed when needed. |
 | Durability | Retention of stored information despite relevant failure scenarios. |
+| AWS CLI profile | Local name for configuration that can select a credential source and default Region. |
+| Credential provider | Mechanism that retrieves credentials for a client. |
+| STS | AWS Security Token Service, which can issue temporary credentials and identify a caller. |
+| Role session | Temporary identity obtained when a role is assumed. |
+| MFA | Multi-factor authentication, which requires distinct kinds of evidence at sign-in. |
+| Cost budget | A spending target evaluated against selected cost data. Email alerts alone do not cap usage. |
 
-Foundational definitions are introduced with official references in [Day 1](01_aws_foundations/01_day_aws_as_an_api_driven_platform/DOCS.md#day-1) and [Day 2](01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2). Terms used in later modules receive service-specific treatment there.
+Foundational definitions are introduced with official references in [Day 1](01_aws_foundations/01_day_aws_as_an_api_driven_platform/DOCS.md#day-1), [Day 2](01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2) and [Day 3](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md#day-3). Terms used in later modules receive service-specific treatment there.
 

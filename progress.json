@@ -19,16 +19,18 @@
     "planning_horizon_months": 6
   },
   "course_status": "in_progress",
-  "current_lesson_day": 2,
-  "last_presented_lesson_day": 2,
-  "next_lesson_day": 3,
+  "current_lesson_day": 3,
+  "last_presented_lesson_day": 3,
+  "next_lesson_day": 4,
   "prepared_lesson_days": [
     1,
-    2
+    2,
+    3
   ],
   "presented_lesson_days": [
     1,
-    2
+    2,
+    3
   ],
   "practiced_lesson_days": [],
   "understood_lesson_days": [],
@@ -67,6 +69,12 @@
     {
       "event": "depth_prioritized_over_deadline",
       "detail": "Learner prioritizes detailed understanding even if learning takes six months. Replaced the three-month deadline with a flexible six-month planning horizon. The 90-lesson outline is expandable; add focused explanations, practical work, troubleshooting, and revision as needed. Current lesson, next lesson, completed material, and folder-creation policy unchanged."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 3,
+      "title": "Learning account, CLI identity, and cost visibility",
+      "detail": "Covered caller verification, credential sources, billing delays and cleanup. Live account checks are optional. Learner practice and understanding remain unconfirmed."
     }
   ],
   "workspace": {
@@ -87,7 +95,8 @@
     ],
     "created_lesson_folders": [
       "01_aws_foundations/01_day_aws_as_an_api_driven_platform",
-      "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries"
+      "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries",
+      "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility"
     ]
   },
   "prepared_material_locations": {
@@ -100,6 +109,11 @@
       "storage": "workspace",
       "documentation": "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2",
       "practical": "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/PRACTICAL.md#day-2"
+    },
+    "3": {
+      "storage": "workspace",
+      "documentation": "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md#day-3",
+      "practical": "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md#day-3"
     }
   }
 }

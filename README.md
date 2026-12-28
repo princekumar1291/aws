@@ -28,9 +28,12 @@ aws/
     02_day_accounts_regions_availability_zones_and_failure_boundaries/
       DOCS.md
       PRACTICAL.md
+    03_day_learning_account_cli_identity_and_cost_visibility/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 3 and later topics are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 4 and later topics are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -42,7 +45,7 @@ No other topic or day folder has been created. Day 3 and later topics are listed
 
 ## Continue learning
 
-Days 1 and 2 have been presented. Say **next** to begin Day 3: Learning account, CLI identity, and cost visibility. This will create only Day 3's folder within 01_aws_foundations.
+Days 1–3 have been presented. Review [Day 3](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) or try the [identity and cost practical](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md). Say **next** to begin IAM with Day 4 — Principals, identities, authentication, and federation.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 
