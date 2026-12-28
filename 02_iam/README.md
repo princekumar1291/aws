@@ -11,7 +11,7 @@ Reason about who can do what, on which resource, under which conditions, and dia
 | Day 4 | Principals, identities, authentication, and federation | `04_day_principals_identities_authentication_and_federation` | Presented, practice and understanding unconfirmed |
 | Day 5 | Policy JSON and the basics of policy evaluation | `05_day_policy_json_and_the_basics_of_policy_evaluation` | Presented, practice and understanding unconfirmed |
 | Day 6 | Roles, trust policies, STS, and temporary credentials | `06_day_roles_trust_policies_sts_and_temporary_credentials` | Presented, practice and understanding unconfirmed |
-| Day 7 | Resource policies, permission boundaries, and organization policies | `07_day_resource_policies_permission_boundaries_and_organization_policies` | Planned |
+| Day 7 | Resource policies, permission boundaries, and organization policies | `07_day_resource_policies_permission_boundaries_and_organization_policies` | Presented, practice and understanding unconfirmed |
 | Day 8 | Cross-account access, OIDC, conditions, and least privilege | `08_day_cross_account_access_oidc_conditions_and_least_privilege` | Planned |
 | Day 9 | IAM troubleshooting and an integrated access lab | `09_day_iam_troubleshooting_and_an_integrated_access_lab` | Planned |
 
@@ -30,6 +30,11 @@ Reason about who can do what, on which resource, under which conditions, and dia
 - [Detailed lesson](06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) — compare EC2 instance profiles with explicit role assumption and trace the resulting session.
 - [Practical](06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md) — test six scenarios offline and distinguish failed assumption, expired credentials and denied resource access.
 
-The next lesson covers resource policies, permissions boundaries and organization policies. Future day folders are created on request.
+## Day 7 — Resource policies, permission boundaries, and organization policies
+
+- [Detailed lesson](07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) — diagnose an S3 rollback failure and trace grants, permissions boundaries and organization policies.
+- [Practical](07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md) — isolate two blockers offline, test inherited controls and verify approved and prohibited operations.
+
+The next lesson covers cross-account access, OIDC, conditions and least privilege. Future day folders are created on request.
 
 [Course roadmap](../ROADMAP.md) · [Learning progress](../PROGRESS.md)

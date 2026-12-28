@@ -43,9 +43,12 @@ aws/
     06_day_roles_trust_policies_sts_and_temporary_credentials/
       DOCS.md
       PRACTICAL.md
+    07_day_resource_policies_permission_boundaries_and_organization_policies/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 7 and later lessons are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 8 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -57,7 +60,7 @@ No other topic or day folder has been created. Day 7 and later lessons are liste
 
 ## Continue learning
 
-Days 1–6 have been presented. Review [Day 6](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) or try the [role assumption practical](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md). Say **next** for Day 7 — Resource policies, permission boundaries, and organization policies.
+Days 1–7 have been presented. Review [Day 7](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) or try the [policy evaluation practical](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md). Say **next** for Day 8 — Cross-account access, OIDC, conditions, and least privilege.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 

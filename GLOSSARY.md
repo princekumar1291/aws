@@ -53,6 +53,13 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | iam:PassRole | Permission AWS checks when a caller assigns an IAM role to a service. |
 | Role chaining | Using credentials from one role session to assume another role. |
 | Session policy | An optional policy that can narrow the permissions available through an assumed role’s identity policies. |
+| Resource-based policy | A policy attached to a resource that identifies principals and the actions it allows or denies. |
+| Permissions boundary | A managed policy limiting what identity-based policies can grant to a user or role. |
+| Organizational unit (OU) | A group of AWS accounts or nested OUs that can inherit organization policies. |
+| Service control policy (SCP) | An AWS Organizations policy limiting permissions for principals in member accounts. |
+| Resource control policy (RCP) | An AWS Organizations policy limiting access to supported resources in member accounts. |
+
+[Day 7](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) traces a failed rollback through these controls.
 
 [Day 6](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) traces role assignment, assumption and credential refresh.
 

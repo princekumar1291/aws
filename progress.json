@@ -19,16 +19,17 @@
     "planning_horizon_months": 6
   },
   "course_status": "in_progress",
-  "current_lesson_day": 6,
-  "last_presented_lesson_day": 6,
-  "next_lesson_day": 7,
+  "current_lesson_day": 7,
+  "last_presented_lesson_day": 7,
+  "next_lesson_day": 8,
   "prepared_lesson_days": [
     1,
     2,
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "presented_lesson_days": [
     1,
@@ -36,7 +37,8 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "practiced_lesson_days": [],
   "understood_lesson_days": [],
@@ -99,6 +101,12 @@
       "day": 6,
       "title": "Roles, trust policies, STS, and temporary credentials",
       "detail": "Traced EC2 service trust and a cross-account role assumption, expiration and refresh. Offline cases verified. Learner practice and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 7,
+      "title": "Resource policies, permission boundaries, and organization policies",
+      "detail": "Diagnosed a rollback blocked by an S3 bucket deny and a permissions boundary. Compared role and session grants, SCP inheritance and RCP scope. Offline cases verified. Learner practice and understanding remain unconfirmed."
     }
   ],
   "workspace": {
@@ -124,7 +132,8 @@
       "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility",
       "02_iam/04_day_principals_identities_authentication_and_federation",
       "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation",
-      "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials"
+      "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials",
+      "02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies"
     ]
   },
   "prepared_material_locations": {
@@ -157,6 +166,11 @@
       "storage": "workspace",
       "documentation": "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md",
       "practical": "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md#day-6"
+    },
+    "7": {
+      "storage": "workspace",
+      "documentation": "02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md",
+      "practical": "02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md"
     }
   }
 }
