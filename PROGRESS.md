@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Course status | In progress |
-| Presented lessons | 7, current outline has 90 lessons and can expand |
+| Presented lessons | 8, current outline has 90 lessons and can expand |
 | Practiced lessons | 0 confirmed — awaiting learner results |
 | Understanding confirmed | 0 confirmed — awaiting learner answers |
 | Created topic folders | 2 — 01_aws_foundations and 02_iam |
-| Current lesson | Day 7 — Resource policies, permission boundaries, and organization policies |
-| Documentation | [DOCS.md](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) |
-| Practical instructions | [PRACTICAL.md](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md) |
-| Next lesson | Day 8 — Cross-account access, OIDC, conditions, and least privilege |
+| Current lesson | Day 8 — Cross-account access, OIDC, conditions, and least privilege |
+| Documentation | [DOCS.md](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) |
+| Practical instructions | [PRACTICAL.md](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md) |
+| Next lesson | Day 9 — IAM troubleshooting and an integrated access lab |
 | Next topic folder | Continue in 02_iam |
-| Next day folder | `08_day_cross_account_access_oidc_conditions_and_least_privilege` — create when requested |
+| Next day folder | `09_day_iam_troubleshooting_and_an_integrated_access_lab` — create when requested |
 | Next action | Ask questions, report practical results, or say **next** to advance |
 | Learning priority | Detailed understanding and practical ability |
 | Planning horizon | Around six months; flexible |
@@ -35,14 +35,15 @@ The earlier three-month deadline has been removed. Expand explanations, practica
 | 5 | Policy JSON and the basics of policy evaluation | Presented | Not reported | Not confirmed |
 | 6 | Roles, trust policies, STS, and temporary credentials | Presented | Not reported | Not confirmed |
 | 7 | Resource policies, permission boundaries, and organization policies | Presented | Not reported | Not confirmed |
+| 8 | Cross-account access, OIDC, conditions, and least privilege | Presented | Not reported | Not confirmed |
 
-The tutor verified Day 1's local HTTP example, Day 2's capacity calculation and command syntax, and Day 3's offline caller checks and cost calculation. The offline examples for Days 4–7 were checked locally. No AWS inspection was run against the learner's account. Tutor verification does not count as learner exercise completion.
+The tutor verified Day 1's local HTTP example, Day 2's capacity calculation and command syntax, and Day 3's offline caller checks and cost calculation. The offline examples for Days 4–8 were checked locally. No AWS inspection was run against the learner's account. Tutor verification does not count as learner exercise completion.
 
 ## Folder policy
 
 [Current topic index](02_iam/README.md)
 
-Each started topic has a README.md index and a separate NN_day_topic_name folder per started day. Each day has its own DOCS.md and PRACTICAL.md with explicit learning headings. Only Days 1–7 exist. Create future topic/day folders when requested.
+Each started topic has a README.md index and a separate NN_day_topic_name folder per started day. Each day has its own DOCS.md and PRACTICAL.md with explicit learning headings. Only Days 1–8 exist. Create future topic/day folders when requested.
 
 ## Open questions
 

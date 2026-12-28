@@ -12,7 +12,7 @@ Reason about who can do what, on which resource, under which conditions, and dia
 | Day 5 | Policy JSON and the basics of policy evaluation | `05_day_policy_json_and_the_basics_of_policy_evaluation` | Presented, practice and understanding unconfirmed |
 | Day 6 | Roles, trust policies, STS, and temporary credentials | `06_day_roles_trust_policies_sts_and_temporary_credentials` | Presented, practice and understanding unconfirmed |
 | Day 7 | Resource policies, permission boundaries, and organization policies | `07_day_resource_policies_permission_boundaries_and_organization_policies` | Presented, practice and understanding unconfirmed |
-| Day 8 | Cross-account access, OIDC, conditions, and least privilege | `08_day_cross_account_access_oidc_conditions_and_least_privilege` | Planned |
+| Day 8 | Cross-account access, OIDC, conditions, and least privilege | `08_day_cross_account_access_oidc_conditions_and_least_privilege` | Presented, practice and understanding unconfirmed |
 | Day 9 | IAM troubleshooting and an integrated access lab | `09_day_iam_troubleshooting_and_an_integrated_access_lab` | Planned |
 
 ## Day 4 — Principals, identities, authentication, and federation
@@ -35,6 +35,11 @@ Reason about who can do what, on which resource, under which conditions, and dia
 - [Detailed lesson](07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) — diagnose an S3 rollback failure and trace grants, permissions boundaries and organization policies.
 - [Practical](07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md) — isolate two blockers offline, test inherited controls and verify approved and prohibited operations.
 
-The next lesson covers cross-account access, OIDC, conditions and least privilege. Future day folders are created on request.
+## Day 8 — Cross-account access, OIDC, conditions, and least privilege
+
+- [Detailed lesson](08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) — follow a GitHub Actions job into AWS, compare direct federation with role chaining and scope release writes.
+- [Practical](08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md) — exercise the lesson policies offline and test environment isolation, branch restrictions and overwrite risk.
+
+The next lesson covers IAM troubleshooting and an integrated access lab. Future day folders are created on request.
 
 [Course roadmap](../ROADMAP.md) · [Learning progress](../PROGRESS.md)

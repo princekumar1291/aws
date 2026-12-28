@@ -46,9 +46,12 @@ aws/
     07_day_resource_policies_permission_boundaries_and_organization_policies/
       DOCS.md
       PRACTICAL.md
+    08_day_cross_account_access_oidc_conditions_and_least_privilege/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 8 and later lessons are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 9 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -60,7 +63,7 @@ No other topic or day folder has been created. Day 8 and later lessons are liste
 
 ## Continue learning
 
-Days 1–7 have been presented. Review [Day 7](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) or try the [policy evaluation practical](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md). Say **next** for Day 8 — Cross-account access, OIDC, conditions, and least privilege.
+Days 1–8 have been presented. Review [Day 8](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) or try the [OIDC practical](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md). Say **next** for Day 9 — IAM troubleshooting and an integrated access lab.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 

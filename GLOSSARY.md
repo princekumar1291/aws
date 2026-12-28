@@ -58,6 +58,13 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | Organizational unit (OU) | A group of AWS accounts or nested OUs that can inherit organization policies. |
 | Service control policy (SCP) | An AWS Organizations policy limiting permissions for principals in member accounts. |
 | Resource control policy (RCP) | An AWS Organizations policy limiting access to supported resources in member accounts. |
+| ID token | A signed token from an identity provider containing claims about the authenticated identity. |
+| Claim | A named fact in a token, such as the Git reference that triggered a workflow. |
+| Issuer (iss) | The identity provider that issued a token. |
+| Audience (aud) | The intended recipient of a token. |
+| Subject (sub) | The identity described by a token within the issuer’s scope. |
+
+[Day 8](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) applies these terms to GitHub Actions federation and production releases.
 
 [Day 7](02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md) traces a failed rollback through these controls.
 
