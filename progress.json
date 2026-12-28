@@ -19,22 +19,24 @@
     "planning_horizon_months": 6
   },
   "course_status": "in_progress",
-  "current_lesson_day": 5,
-  "last_presented_lesson_day": 5,
-  "next_lesson_day": 6,
+  "current_lesson_day": 6,
+  "last_presented_lesson_day": 6,
+  "next_lesson_day": 7,
   "prepared_lesson_days": [
     1,
     2,
     3,
     4,
-    5
+    5,
+    6
   ],
   "presented_lesson_days": [
     1,
     2,
     3,
     4,
-    5
+    5,
+    6
   ],
   "practiced_lesson_days": [],
   "understood_lesson_days": [],
@@ -91,6 +93,12 @@
       "day": 5,
       "title": "Policy JSON and the basics of policy evaluation",
       "detail": "Evaluated release downloads, rollback and transport conditions. Tested isolated offline examples. Learner practice and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 6,
+      "title": "Roles, trust policies, STS, and temporary credentials",
+      "detail": "Traced EC2 service trust and a cross-account role assumption, expiration and refresh. Offline cases verified. Learner practice and understanding remain unconfirmed."
     }
   ],
   "workspace": {
@@ -115,7 +123,8 @@
       "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries",
       "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility",
       "02_iam/04_day_principals_identities_authentication_and_federation",
-      "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation"
+      "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation",
+      "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials"
     ]
   },
   "prepared_material_locations": {
@@ -143,6 +152,11 @@
       "storage": "workspace",
       "documentation": "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md",
       "practical": "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md"
+    },
+    "6": {
+      "storage": "workspace",
+      "documentation": "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md",
+      "practical": "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md#day-6"
     }
   }
 }

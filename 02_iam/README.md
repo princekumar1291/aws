@@ -10,7 +10,7 @@ Reason about who can do what, on which resource, under which conditions, and dia
 |---|---|---|---|
 | Day 4 | Principals, identities, authentication, and federation | `04_day_principals_identities_authentication_and_federation` | Presented, practice and understanding unconfirmed |
 | Day 5 | Policy JSON and the basics of policy evaluation | `05_day_policy_json_and_the_basics_of_policy_evaluation` | Presented, practice and understanding unconfirmed |
-| Day 6 | Roles, trust policies, STS, and temporary credentials | `06_day_roles_trust_policies_sts_and_temporary_credentials` | Planned |
+| Day 6 | Roles, trust policies, STS, and temporary credentials | `06_day_roles_trust_policies_sts_and_temporary_credentials` | Presented, practice and understanding unconfirmed |
 | Day 7 | Resource policies, permission boundaries, and organization policies | `07_day_resource_policies_permission_boundaries_and_organization_policies` | Planned |
 | Day 8 | Cross-account access, OIDC, conditions, and least privilege | `08_day_cross_account_access_oidc_conditions_and_least_privilege` | Planned |
 | Day 9 | IAM troubleshooting and an integrated access lab | `09_day_iam_troubleshooting_and_an_integrated_access_lab` | Planned |
@@ -25,6 +25,11 @@ Reason about who can do what, on which resource, under which conditions, and dia
 - [Detailed lesson](05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md) — match S3 requests to IAM statements and distinguish implicit from explicit deny.
 - [Practical](05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md) — test the lesson policy offline, catch an overly broad grant and separate release reads from report writes.
 
-The next lesson covers roles, trust policies, STS and temporary credentials. Future day folders are created on request.
+## Day 6 — Roles, trust policies, STS, and temporary credentials
+
+- [Detailed lesson](06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) — compare EC2 instance profiles with explicit role assumption and trace the resulting session.
+- [Practical](06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md) — test six scenarios offline and distinguish failed assumption, expired credentials and denied resource access.
+
+The next lesson covers resource policies, permissions boundaries and organization policies. Future day folders are created on request.
 
 [Course roadmap](../ROADMAP.md) · [Learning progress](../PROGRESS.md)

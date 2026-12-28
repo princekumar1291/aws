@@ -40,9 +40,12 @@ aws/
     05_day_policy_json_and_the_basics_of_policy_evaluation/
       DOCS.md
       PRACTICAL.md
+    06_day_roles_trust_policies_sts_and_temporary_credentials/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 6 and later lessons are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 7 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -54,7 +57,7 @@ No other topic or day folder has been created. Day 6 and later lessons are liste
 
 ## Continue learning
 
-Days 1–5 have been presented. Review [Day 5](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md) or try the [policy evaluation practical](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md). Say **next** for Day 6 — Roles, trust policies, STS, and temporary credentials.
+Days 1–6 have been presented. Review [Day 6](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) or try the [role assumption practical](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md). Say **next** for Day 7 — Resource policies, permission boundaries, and organization policies.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 

@@ -49,6 +49,12 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | Implicit deny | Access fails because a required grant is missing, with no applicable explicit deny. |
 | Explicit deny | An applicable Deny statement blocks the request even if another statement allows it. |
 | Condition key | A named request context value such as aws:SecureTransport that a policy can test. |
+| Trust policy | A resource-based policy on an IAM role specifying who may assume it and under which conditions. |
+| iam:PassRole | Permission AWS checks when a caller assigns an IAM role to a service. |
+| Role chaining | Using credentials from one role session to assume another role. |
+| Session policy | An optional policy that can narrow the permissions available through an assumed role’s identity policies. |
+
+[Day 6](02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md) traces role assignment, assumption and credential refresh.
 
 [Day 5](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md) applies these terms to S3 releases and rollback.
 
