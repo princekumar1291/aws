@@ -1,36 +1,104 @@
-# Day 3 — Learning account, CLI identity, and cost visibility
+<a name="day-3"></a>
 
-[Foundations index](../README.md) · [Practical](PRACTICAL.md) · [Progress](../../PROGRESS.md)
+# Day 3 — AWS Learning Account, CLI Identity and Cost Visibility
 
-**Module 01 · AWS Foundations**
+**Module 01 — AWS Foundations**
 
-Today you will use the AWS Command Line Interface (CLI) to reason about two questions that come up before every deployment. Who will make the request, and who will pay for the resources it creates?
+Today, we will learn how to work with AWS safely as a DevOps engineer, especially when managing multiple AWS accounts, environments and credentials from the same laptop.
 
-**Suggested time** — 2–3 hours including the practical. You can work through the identity and billing sections in separate sessions.
+This lesson is particularly relevant to you because you are already working with professional infrastructure while maintaining a personal learning environment.
 
-## What we will learn
+## Learning material
 
-| Section | What you should be able to do |
+I have created both detailed documents and pushed them to your personal GitHub repository.
+
+| Material | Local workspace | GitHub |
+|---|---|---|
+| Detailed documentation | [DOCS.md](DOCS.md) | [View documentation](https://github.com/princekumar1291/aws/blob/main/01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) |
+| Hands-on practical | [PRACTICAL.md](PRACTICAL.md) | [View practical](https://github.com/princekumar1291/aws/blob/main/01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md) |
+
+**Git commit** — [86df54f](https://github.com/princekumar1291/aws/commit/86df54f16e2527e628e4bf3007ea8d76567b6a7e), verified on `main` using `princekumar1291`.
+
+---
+
+# 1. What we are going to learn today
+
+By the end of this lesson, you should understand the following concepts.
+
+| No. | Concept | What you should understand |
+|---|---|---|
+| 1 | AWS account isolation | Why we separate personal, development, staging and production accounts |
+| 2 | Root user | Why it requires additional protection |
+| 3 | AWS credentials | How the CLI authenticates an AWS request |
+| 4 | AWS profiles | How multiple AWS accounts work on one machine |
+| 5 | Credential providers | How the CLI discovers credentials |
+| 6 | Credential precedence | Why AWS sometimes uses unexpected credentials |
+| 7 | AWS STS | How to determine which identity is making a request |
+| 8 | ARN | How to interpret an AWS identity |
+| 9 | Region precedence | How AWS selects the Region for a command |
+| 10 | AWS billing | How resource usage becomes a charge |
+| 11 | AWS Budgets | How to monitor expenses |
+| 12 | Cost Explorer | How to investigate AWS spending |
+| 13 | Resource cleanup | How to prevent unexpected infrastructure expenses |
+| 14 | Production troubleshooting | How to investigate identity and account mismatches |
+
+**Suggested study time:** 2–3 hours, including practical exercises and revision. Take additional time wherever necessary.
+
+---
+
+# 2. Let's start with your actual situation
+
+In your previous message, you showed me that you switched your GitHub account using `ghctx`.
+
+```bash
+ghctx
+```
+
+Your personal GitHub account became active.
+
+However, your terminal prompt was also showing an AWS Region and a professional AWS identity.
+
+This brings us to an important concept.
+
+**Your GitHub identity and AWS identity are independent.**
+
+You can simultaneously have the following configuration on your laptop.
+
+| Platform | Active identity |
 |---|---|
-| [1–4](#day-3) · Accounts and identities | Explain how a personal Git push can coexist with company AWS credentials. Choose an appropriate learning account and protect root access. |
-| [5–9](#5-how-aws-credentials-work) · Credentials and profiles | Trace a CLI command from profile selection to a signed request. Explain why two shells can use different callers. |
-| [10–14](#10-aws-security-token-service) · Caller and target | Read an ARN, diagnose a Region mismatch and decide where to verify identity in a deployment. |
-| [15–17](#15-how-aws-usage-becomes-a-bill) · Cost visibility | Calculate the cost of retained storage, investigate a spending increase and distinguish a forecast from a charge. |
-| [18–22](#18-practical) · Practice and revision | Block a simulated deployment, investigate failures and write a cleanup plan. |
+| GitHub | Personal account |
+| AWS CLI | Company account |
+| AWS Console | Personal account |
+| Kubernetes | Production cluster |
+| Terraform | Staging account through an assumed role |
+| Docker | Company container registry |
 
-## Day 3
+Each tool has its own mechanism for selecting credentials and configuration.
 
-Day 1 gave us a request and a caller. Day 2 gave us accounts and Regions. Today we put them together. Imagine you just pushed a personal Terraform project. The prompt still shows an AWS Region and a work identity. You want to run a lab in Mumbai. **What evidence would convince you that the next command belongs in your learning environment?**
+Changing one does not necessarily change the others.
 
-You need a basic understanding of shell commands and the account, Region and Availability Zone model from [Day 2](../02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md). The first exercise runs offline with Python 3. Use only a trusted personal or authorized sandbox profile for live commands. All identities, prices and incident examples below are illustrative.
+## 2.1 How this works internally
 
-## 1. What can go wrong before a deployment?
+```text
+                        Your MacBook
+                             |
+        ┌────────────────────┼────────────────────┐
+        |                    |                    |
+        v                    v                    v
+    GitHub CLI            AWS CLI              kubectl
+        |                    |                    |
+        v                    v                    v
+ GitHub credentials    AWS credentials       kubeconfig
+        |                    |                    |
+        v                    v                    v
+    GitHub API             AWS API          Kubernetes API
+        |                    |                    |
+        v                    v                    v
+ Personal repository   Company account      Production cluster
+```
 
-You switch GitHub to your personal account, clone your learning repository and open a terminal. Your commit reaches the correct repository. You then run a Terraform plan. The plan contains one new instance, exactly as expected. Is it safe to apply?
-
-**Pause here.** The plan answers a question about the proposed change. You still need to establish which credentials the provider selected and where it intends to create that instance. A successful personal Git push gives you no evidence about either.
-
-## 2. One laptop, several independent identities
+<details>
+<summary>Mermaid diagram — Separate identities on one laptop</summary>
 
 ```mermaid
 flowchart LR
@@ -41,30 +109,118 @@ flowchart LR
     Tab["Browser tab"] -->|Console session| Lab["Personal sandbox"]
 ```
 
-Each tool decides how to obtain credentials. Tools can share a source when configured to do so. For example, a Kubernetes authentication plugin might call the AWS CLI. A GitHub profile switch alone gives no reason to expect any of those other sessions to change.
+</details>
 
-| Clue | What it actually tells you | What remains unknown |
-|---|---|---|
-| Git author name and email | Attribution stored in a commit | Which account is authorized to push |
-| GitHub CLI shows a personal account | Which GitHub account that CLI selected | Which credentials another Git transport or AWS will use |
-| Browser shows a sandbox console | The account and role in that particular browser session | Which credentials a separate terminal will resolve |
-| Shell prompt shows a Region | What a local prompt plugin reports | Whether a particular command overrides it |
-| AWS profile called learning | The name of a local configuration | Which principal AWS recognizes |
-| AWS Security Token Service (STS) returns an ARN | The effective caller for that signed request | Permission for a different API, or the final target of another tool |
+A terminal window is simply an environment in which these programs execute.
 
-A local profile name can be arbitrary. Renaming a production profile to `sandbox` changes a label. The account assignment, role and credential source can all remain unchanged. Likewise, signing into a different console tab does not rewrite an already issued CLI session. A browser can participate in an explicit CLI login flow, which is why you must inspect the account in the approval page.
+It does not provide a universal identity shared by every application.
 
-**Before the first request** — Establish the intended target independently before asking the tool what it selected. Copying the observed account into the expected field makes every wrong account pass.
+### Real-world production incident scenario
 
-## 3. Why companies separate AWS accounts
+Suppose you want to practice Terraform on your personal AWS account.
 
-Every AWS account has a 12-digit ID. It provides an ownership and administrative boundary for resources. Within it, AWS Identity and Access Management (IAM) controls who can perform actions. Many quotas also apply per account and Region. Charges can be attributed to an account even if an organization consolidates payment.
+You perform the following actions.
 
-### 3.1 What two virtual private clouds (VPCs) protect
+1. Switch to your personal GitHub account.
+2. Clone your personal repository.
+3. Write Terraform configuration.
+4. Initialize Terraform.
+5. Review a deployment plan.
+6. Apply the deployment.
 
-Suppose development and production use separate virtual private clouds (VPCs). Network routing can keep an application in development from connecting directly to a production database. Now consider a cleanup job calling the EC2 control plane. If its role can delete eligible volumes across the account, a mistake in its filter can select production storage. Network separation alone cannot narrow the permissions of that API caller.
+However, Terraform resolves credentials belonging to your company AWS account.
 
-### 3.2 What changes with separate accounts?
+If those credentials have sufficient permissions, your personal infrastructure could be created inside the company account.
+
+The GitHub account you used to clone the repository provides no protection against that mistake.
+
+This is why experienced DevOps engineers verify the effective identity before executing infrastructure changes.
+
+---
+
+# 3. Understanding an AWS account
+
+We introduced AWS accounts on Day 2. Today we will understand them from an operational perspective.
+
+An AWS account acts as a boundary for several things.
+
+- Resource ownership
+- Identity and access management
+- Service quotas
+- Billing and cost allocation
+- Administrative configuration
+- Security controls
+- Operational isolation
+
+Every AWS account has a unique 12-digit account ID.
+
+For example, consider these fictional accounts.
+
+| Environment | AWS account ID |
+|---|---|
+| Personal learning | `111111111111` |
+| Development | `222222222222` |
+| Staging | `333333333333` |
+| Production | `444444444444` |
+| Security | `555555555555` |
+
+These account IDs are illustrative throughout this lesson.
+
+## 3.1 Why companies use multiple AWS accounts
+
+Imagine an organization that maintains everything in a single AWS account.
+
+```text
+AWS Account
+│
+├── Development VPC
+├── Staging VPC
+├── Production VPC
+├── Development databases
+├── Production databases
+├── Development IAM roles
+├── Production IAM roles
+└── Shared infrastructure
+```
+
+This architecture is possible, but it places more responsibility on the permissions and configuration within that account.
+
+Consider the consequences of mistakes involving:
+
+- An excessively permissive IAM policy.
+- An incorrect Terraform workspace.
+- A resource cleanup script.
+- An incorrectly configured deployment pipeline.
+- A service quota consumed by another environment.
+- Compromised development credentials.
+
+A mistake in one environment may affect another environment if the relevant controls allow it.
+
+### A common multi-account architecture
+
+```text
+                    AWS Organization
+                            |
+                   Management Account
+                            |
+        ┌───────────────────┼───────────────────┐
+        |                   |                   |
+        v                   v                   v
+    Security OU         Workloads OU        Sandbox OU
+        |                   |                   |
+        |             ┌─────┴─────┐             |
+        |             |           |             |
+        v             v           v             v
+  Security Account  Non-Prod     Prod       Learning
+  Log Archive       Accounts     Accounts    Accounts
+                       |            |
+                  ┌────┴────┐       |
+                  v         v       v
+                 Dev       UAT     Production
+```
+
+<details>
+<summary>Mermaid diagram — AWS Organizations hierarchy under the organization root</summary>
 
 ```mermaid
 flowchart TD
@@ -80,76 +236,238 @@ flowchart TD
     Lab --> Learn["Training<br/>111111111111"]
 ```
 
-An **organizational unit (OU)** groups accounts for governance. The organization root is the top-level container in the hierarchy. The root *user* discussed next is a sign-in identity for an account. Those two meanings of root are easy to confuse. See [AWS Organizations terminology](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html).
+</details>
 
-If the cleanup role has access only to development, the job cannot simply use that same authority to administer production. Separation also lets you apply stricter controls in production, review spending by environment and keep development from consuming some production quotas. Check for role trust and resource policies that deliberately allow access across accounts.
+OU stands for **Organizational Unit**.
 
-### 3.3 Your learning account
+An OU groups AWS accounts so that organizational policies and governance can be applied consistently.
 
-Use a personal account dedicated to labs or a sandbox explicitly provided for learning. A distinct account gives resources their own ownership boundary. It does not rule out shared billing, organizational restrictions, cross-account permissions or accidental use of a different profile.
+We will cover AWS Organizations, organizational units and Service Control Policies in detail later.
 
-Record these privately before a lab.
+### Advantages of account separation
 
-| Decision | Example only | Why decide in advance |
-|---|---|---|
-| Account and owner | 111111111111, personal sandbox | Compare against a trusted console or account assignment |
-| Expected identity | TrainingReadOnly role | A correct account can still contain an overly powerful role |
-| Workload Region | ap-south-1, Mumbai | Region selection determines where regional resources are inspected |
-| Allowed work | Identify caller and inspect billing if permitted | Unexpected access is a reason to investigate |
-| Cost owner and alert destination | Learner, monitored personal inbox | Someone must notice and act |
-| Stop time and evidence | End of lab, resource inventory checked again | A browser tab closing does not cancel an AWS resource |
-
-If you lack a sandbox, the offline exercise is sufficient to practice the decisions. There is no need to borrow a company profile.
-
-## 4. The AWS root user
-
-### 4.1 Compare three ways to act in an account
-
-| Question | Root user | IAM user | IAM role |
-|---|---|---|---|
-| What is it? | Account identity with extensive authority | Persistent identity created in an account | Identity that an authorized caller or service can assume |
-| How is it used? | Account sign-in for tasks that require root | Configured console access or programmatic credentials | Temporary session credentials |
-| How long does it last? | Tied to the account | Exists until removed | Role persists, individual sessions expire |
-| Typical use | Root-required account tasks | Specific use cases that need an IAM user | Federated humans, workloads and deployment jobs |
-
-### 4.2 Why keep root out of everyday labs?
-
-Imagine a script logs the credentials it uses. A narrowly scoped role limits what a leaked session can do. Root access can expose account controls and resources far beyond the scope of the experiment. Protecting the recovery email matters because the account recovery process depends on it.
-
-For a standalone account you own, protect the root sign-in and recovery email, enable multi-factor authentication (MFA), keep a recovery method available and avoid root access keys. Reserve root for tasks that require it. For an organization-managed account, follow the owner's recovery process. Use a scoped non-root session for daily work. See [AWS root user guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html).
-
-### 4.3 The course timeline and the account plan
-
-Look up the plan shown for your actual account. Under the current Free account plan, access ends after six months or credit exhaustion, whichever comes first. AWS describes automatic closure at expiry unless upgraded and limits on available features. Joining AWS Organizations can automatically upgrade the plan to Paid. On a Paid plan, usage outside applicable allowances or credits may incur charges. Older accounts can have different terms. Keep reusable work outside ephemeral lab resources and check the plan before following an account setup tutorial. [AWS account plan details](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)
-
-## 5. How AWS credentials work
-
-When you run `aws ec2 describe-instances`, the CLI needs to authenticate the request before EC2 can decide if the caller may inspect instances. A **credential provider** is the mechanism a client uses to obtain the credentials for that job.
-
-### 5.1 Long-term access keys
-
-A long-term access key consists of an access key ID and a secret access key. The ID identifies the key. The client uses the secret when signing the request. A long-term key can remain usable until disabled, deleted or otherwise invalidated. Someone must protect it, rotate it when needed, monitor its use and retire it.
-
-### 5.2 Temporary credentials
-
-| Component | Purpose |
+| Benefit | Explanation |
 |---|---|
-| Access key ID | Identifies the issued credentials |
-| Secret access key | Used locally as part of request signing |
-| Session token | Accompanies requests made with the temporary credentials |
-| Expiration | Time after which that credential set can no longer be used |
+| Security isolation | Access can be granted independently for different accounts. |
+| Reduced blast radius | A mistake in development may remain contained within development. |
+| Cost visibility | Spending can be analyzed separately for each account. |
+| Quota management | Many service quotas are independently scoped to an account and Region. |
+| Compliance | Different controls can be enforced for different environments. |
+| Operational independence | Teams can operate within designated boundaries. |
 
-**Why can a two-hour job work with shorter-lived credentials?** A supported provider may refresh credentials before they expire. The human login session and the credentials used for API calls have separate lifetimes. When the underlying login expires, interactive renewal may be necessary. A program holding only a copied set of temporary values has no built-in way to renew them.
+Account separation still allows intentional sharing and cross-account access. A poorly configured cross-account role can weaken the isolation.
 
-Temporary credentials reduce how long a leaked set remains usable. Anyone who obtains usable credentials may still exercise their authority during that window. Keep tokens, secret keys and credential files private. See [Temporary security credentials in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html).
+---
 
-## 6. What happens when the CLI sends a request?
+# 4. AWS root user
+
+When a standalone AWS account is created, it has a root identity associated with the account.
+
+The root identity has extensive administrative authority over the account.
+
+Certain account-specific operations require root access.
+
+## 4.1 Root user vs IAM user vs IAM role
+
+| Property | Root user | IAM user | IAM role |
+|---|---|---|---|
+| Creation | Associated with account creation | Created through IAM | Created through IAM or AWS services |
+| Typical credentials | Account sign-in credentials | Password or access keys, if configured | Temporary session credentials |
+| Permissions | Extensive account authority | Based on applicable policies | Based on applicable policies and session context |
+| Normal daily operations | Avoid | Appropriate for certain use cases | Preferred for many temporary access scenarios |
+| Long-term access keys | Possible but strongly discouraged | Possible | No permanent role access keys |
+| Typical usage | Root-required account operations | Specific identity requirements | Human federation, workloads and automation |
+
+We will study these identities extensively in IAM.
+
+## 4.2 Why root access is dangerous for daily activities
+
+Imagine you use root credentials for normal development.
+
+If someone obtains those credentials, the potential impact can include:
+
+- Unauthorized infrastructure creation.
+- Resource deletion.
+- Modification of account settings.
+- Changes to security configuration.
+- Access to sensitive resources.
+- Unexpected AWS expenses.
+
+The higher the authority of an identity, the greater the potential impact of credential compromise.
+
+## 4.3 Recommended configuration for your personal learning account
+
+- Enable multi-factor authentication for root.
+- Protect the associated email account.
+- Ensure account recovery mechanisms are available.
+- Avoid creating root access keys.
+- Use a separate, appropriately permissioned identity for everyday work.
+- Prefer temporary credentials.
+- Configure billing visibility and alerting.
+
+AWS provides detailed [root user security recommendations](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html).
+
+### Important for our six-month learning plan
+
+AWS currently offers Free and Paid account plans for eligible new accounts.
+
+Under the current Free account plan, access ends after six months or when the available credits are exhausted, whichever happens first. Certain actions, including joining AWS Organizations, can automatically upgrade the account to a Paid plan.
+
+Older accounts may follow different eligibility and billing arrangements.
+
+Therefore, we will check your actual account plan before doing resource-creating practicals. We cannot assume that every AWS service will be free throughout our course.
+
+Reference — [AWS account plans and Free Tier](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html).
+
+---
+
+# 5. How AWS credentials work
+
+Before understanding AWS CLI profiles, you need to understand credentials.
+
+Whenever a client makes an authenticated request to AWS, the client needs a mechanism through which AWS can establish its identity.
+
+For example, consider the following command.
 
 ```bash
-aws ec2 describe-instances --profile learning --region ap-south-1
+aws ec2 describe-instances
 ```
 
-The command requests instance information from Amazon Elastic Compute Cloud (EC2). The CLI translates the command into an API operation. Here is a simplified path for a normal signed request.
+AWS needs to determine:
+
+1. Who is making the request?
+2. Are their credentials valid?
+3. Which action are they requesting?
+4. Which resources and conditions are involved?
+5. Does the resulting authorization decision allow the request?
+
+## 5.1 Types of AWS credentials
+
+There are two important categories of programmatic credentials.
+
+### A. Long-term credentials
+
+These generally consist of:
+
+```text
+Access Key ID
+Secret Access Key
+```
+
+An illustrative representation would be:
+
+```ini
+aws_access_key_id = EXAMPLE_ACCESS_KEY_ID
+aws_secret_access_key = EXAMPLE_SECRET_ACCESS_KEY
+```
+
+These credentials can remain usable until they are disabled, deleted or otherwise invalidated.
+
+Long-term credentials introduce operational responsibilities.
+
+- Secure storage
+- Rotation
+- Revocation
+- Access auditing
+- Preventing accidental exposure
+- Removing unused credentials
+
+### B. Temporary credentials
+
+Temporary AWS credentials consist of:
+
+```text
+Access Key ID
+Secret Access Key
+Session Token
+Expiration
+```
+
+An illustrative representation would be:
+
+```ini
+aws_access_key_id = TEMPORARY_ACCESS_KEY_ID
+aws_secret_access_key = TEMPORARY_SECRET_ACCESS_KEY
+aws_session_token = TEMPORARY_SESSION_TOKEN
+```
+
+The expiration is associated with the issued credentials.
+
+Temporary credentials are commonly obtained through AWS STS, role assumption, federated access and AWS-managed workload credential providers.
+
+## 5.2 Comparison
+
+| Property | Long-term credentials | Temporary credentials |
+|---|---|---|
+| Expiration | No inherent short session expiration | Limited duration |
+| Session token | Generally absent | Required |
+| Rotation | Requires lifecycle management | Often handled by the credential provider |
+| Exposure duration | Potentially long | Bounded by session lifetime |
+| Common DevOps usage | Certain legacy or specialized integrations | EC2 roles, EKS workloads, federation and CI/CD |
+| Preferred for our learning | Avoid where possible | Yes |
+
+Temporary credentials can still be dangerous if exposed. Their limited lifetime reduces the time for which those specific credentials remain usable.
+
+---
+
+# 6. How an AWS CLI request works internally
+
+Suppose you execute:
+
+```bash
+aws ec2 describe-instances \
+  --profile learning \
+  --region ap-south-1
+```
+
+A simplified execution flow looks like this.
+
+```text
+                    AWS CLI command
+                           |
+                           v
+                  Parse command options
+                           |
+                           v
+                   Select AWS profile
+                           |
+                           v
+                Resolve credential provider
+                           |
+                           v
+              Obtain or refresh credentials
+                           |
+                           v
+              Determine Region and endpoint
+                           |
+                           v
+                Construct the API request
+                           |
+                           v
+                    Sign the request
+                           |
+                           v
+                    HTTPS connection
+                           |
+                           v
+                  AWS service endpoint
+                           |
+                           v
+                     Authentication
+                           |
+                           v
+                      Authorization
+                           |
+                    ┌──────┴──────┐
+                    |             |
+                  Allow          Deny
+                    |             |
+                    v             v
+              Process request   Return error
+```
+
+<details>
+<summary>Mermaid diagram — AWS CLI request and possible errors</summary>
 
 ```mermaid
 flowchart TD
@@ -165,37 +483,75 @@ flowchart TD
     Process --> Output["Result or service error"]
 ```
 
-### 6.1 Locate the failure before changing anything
+</details>
 
-| What you see | Where to start | Why |
-|---|---|---|
-| `command not found: aws` | CLI installation and shell path | The AWS client never started. |
-| Profile could not be found | Spelling, config location and selected shell | The command could not load the requested profile. |
-| Unable to locate credentials | Credential provider and login setup | There is no usable credential source for signing. |
-| `ExpiredToken` | Session renewal | Adding IAM permissions cannot renew a token. |
-| You must specify a Region | Effective Region settings | The client needs a regional destination. |
-| Could not connect to endpoint URL | Endpoint, DNS, proxy and connectivity | A policy edit cannot fix a connection failure. |
-| Invalid security token | Credential source and completeness of the session | A temporary key pair also needs its matching token. |
-| `AccessDenied` or `UnauthorizedOperation` | Caller, requested action, target and policies | Determine what AWS evaluated before changing access. |
+There are several stages at which this request can fail.
 
-## 7. AWS CLI profiles
+| Stage | Possible error |
+|---|---|
+| CLI installation | `command not found: aws` |
+| Profile discovery | Profile could not be found |
+| Credential resolution | Unable to locate credentials |
+| Credential validity | `ExpiredToken` |
+| Region configuration | You must specify a region |
+| Network | Could not connect to the endpoint URL |
+| Authentication | Invalid security token |
+| Authorization | `AccessDenied` or `UnauthorizedOperation` |
+| Service processing | Service-specific errors |
 
-A profile is a named group of settings. You can use several profiles for one account, such as read-only and deployment access, or use a different profile for each account. A profile can also select a default Region and output format.
+Understanding the request lifecycle makes troubleshooting significantly easier.
 
-### 7.1 Where the configuration lives
+For example, if credentials have expired, modifying an IAM permission policy will not renew those credentials.
+
+---
+
+# 7. AWS CLI profiles
+
+An AWS CLI profile is a named collection of configuration settings.
+
+Profiles allow you to maintain multiple AWS environments on a single machine.
+
+For example:
+
+```text
+default
+learning
+development
+staging
+production
+```
+
+Each profile can select a different credential source, account assignment, IAM role, Region and output format.
+
+## 7.1 Where AWS stores configuration
+
+On macOS and Linux, the common configuration directory is:
+
+```bash
+~/.aws/
+```
+
+An example structure is:
 
 ```text
 ~/.aws/
-├── config           Profile settings and provider configuration
-├── credentials      Shared credentials, if used
-├── cli/cache/       Cached credentials for supported CLI flows
-├── sso/cache/       Identity Center session cache
-└── login/cache/     Console login cache
+├── config
+├── credentials
+├── cli/
+│   └── cache/
+├── sso/
+│   └── cache/
+└── login/
+    └── cache/
 ```
 
-The directories you see depend on how you sign in. Treat the contents of the whole directory as private. You can inspect profile names with `aws configure list-profiles` without displaying credentials.
+The exact directories depend on the authentication methods being used.
 
-### 7.2 Read a config file
+### File 1 — `~/.aws/config`
+
+This file stores configuration settings.
+
+For example:
 
 ```ini
 [default]
@@ -206,27 +562,111 @@ output = json
 region = ap-south-1
 output = json
 
+[profile development]
+region = ap-south-1
+output = json
+
 [profile staging]
 region = us-east-1
 output = json
 ```
 
-This file gives the learning profile Mumbai as its default Region. It provides no credential source on its own. If a matching profile in the shared credentials file contains keys, the CLI may obtain them there. A profile using a temporary sign-in provider can work without long-term access keys in that file.
+This example defines the configuration for four profiles.
 
-| File | Default section | Named section |
+It does not establish credentials by itself.
+
+### File 2 — `~/.aws/credentials`
+
+This file can contain shared credentials.
+
+For illustration:
+
+```ini
+[learning]
+aws_access_key_id = EXAMPLE_ACCESS_KEY_ID
+aws_secret_access_key = EXAMPLE_SECRET_ACCESS_KEY
+
+[development]
+aws_access_key_id = EXAMPLE_ACCESS_KEY_ID
+aws_secret_access_key = EXAMPLE_SECRET_ACCESS_KEY
+```
+
+Notice the difference in the section naming.
+
+| File | Named profile syntax |
+|---|---|
+| `~/.aws/config` | `[profile learning]` |
+| `~/.aws/credentials` | `[learning]` |
+
+You do not need a credentials file containing permanent access keys when using a supported temporary authentication method.
+
+**Do not share the contents of your credentials file or commit your `.aws` directory to GitHub.**
+
+Official reference — [AWS CLI configuration and credential files](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html).
+
+---
+
+# 8. AWS IAM Identity Center and SSO
+
+SSO stands for **Single Sign-On**.
+
+AWS IAM Identity Center allows organizations to centrally manage workforce access to AWS accounts and applications.
+
+Consider a company with:
+
+- 100 developers
+- 15 DevOps engineers
+- 10 AWS accounts
+- Multiple environments
+
+Managing individual IAM users and credentials independently across every account becomes operationally difficult.
+
+Identity Center provides centralized access management.
+
+## 8.1 How the architecture works
+
+```text
+                     Employee
+                         |
+                         v
+                 Identity Provider
+                         |
+              Company login and MFA
+                         |
+                         v
+                IAM Identity Center
+                         |
+                         v
+                Account Assignments
+                         |
+         ┌───────────────┼───────────────┐
+         |               |               |
+         v               v               v
+    Development        Staging       Production
+         |               |               |
+         v               v               v
+    Developer        Power User       Read Only
+      Access           Access          Access
+```
+
+These permission levels are examples.
+
+An administrator can assign different permission sets to the same person across different accounts.
+
+## 8.2 What is a permission set?
+
+A permission set is a collection of access settings used by IAM Identity Center to provision and manage IAM roles in assigned AWS accounts.
+
+For example:
+
+| User | Account | Permission set |
 |---|---|---|
-| `~/.aws/config` | `[default]` | `[profile learning]` |
-| `~/.aws/credentials` | `[default]` | `[learning]` |
+| DevOps engineer | Development | DevelopmentAdministrator |
+| DevOps engineer | Staging | DeploymentOperator |
+| DevOps engineer | Production | ProductionReadOnly |
 
-One common typo is copying the section header from one file into the other. Check the file in use before assuming your login failed. [AWS CLI file settings](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
-
-## 8. IAM Identity Center and single sign-on
-
-Suppose a company has 100 developers, 15 DevOps engineers and ten accounts. Creating separate users in every account would make onboarding, access changes and offboarding difficult to manage. Single sign-on (SSO) lets a person authenticate through a central identity source and select an account assignment.
-
-### 8.1 What a permission set does
-
-An administrator assigns a user or group a permission set in an account. The permission set describes access and Identity Center provisions a corresponding IAM role. The CLI uses an SSO session to obtain role credentials for the selection. A single login can be associated with multiple profiles. Select the assigned account and role explicitly. [AWS CLI Identity Center setup](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html)
+<details>
+<summary>Mermaid diagram — Example account assignments</summary>
 
 ```mermaid
 flowchart TD
@@ -237,18 +677,30 @@ flowchart TD
     SSO --> Prod["Production<br/>ProductionReadOnly"]
 ```
 
-Imagine you choose ProductionReadOnly. Successful authentication establishes who signed in. The account assignment determines which role credentials you can obtain. Permissions in development do not automatically follow you into production.
+</details>
 
-### 8.2 Configure an assigned profile
+The same person can receive different permissions depending on which account and assignment they select.
 
-For an existing authorized Identity Center assignment, the first command starts the configuration wizard. The second starts or renews a login for a configured profile. Avoid reconfiguring a profile already used by another project.
+## 8.3 AWS CLI SSO configuration
+
+If you have a valid Identity Center assignment for a learning account, the initial configuration command is:
 
 ```bash
 aws configure sso --profile learning
-aws sso login --profile learning
 ```
 
-Here is a simplified example of a generated configuration. The URL and account are illustrative. Use the wizard for your own configuration.
+The configuration wizard can request:
+
+- SSO session name
+- SSO start URL
+- SSO Region
+- Registration scopes
+- AWS account
+- Assigned permission set
+- Default workload Region
+- Output format
+
+An example generated configuration looks like this.
 
 ```ini
 [profile learning]
@@ -264,22 +716,70 @@ sso_region = us-east-1
 sso_registration_scopes = sso:account:access
 ```
 
-| Field | How to interpret it |
+### Understanding every field
+
+| Field | Purpose |
 |---|---|
-| `sso_session` | Links this profile to the named session section below it |
-| `sso_account_id` | Account from the assignment |
-| `sso_role_name` | Assigned role or permission set selected in the wizard |
-| `region` | Default Region for workload requests |
-| `output` | Format the CLI uses to display results |
-| `sso_start_url` | Access portal used for the sign-in flow |
-| `sso_region` | Region where Identity Center is configured |
-| `sso_registration_scopes` | Access scope requested during client registration |
+| `sso_session` | References a named SSO session configuration |
+| `sso_account_id` | Selects the AWS account assignment |
+| `sso_role_name` | Selects the assigned permission set or role name |
+| `region` | Default workload Region |
+| `output` | Default CLI response format |
+| `sso_start_url` | Access portal URL |
+| `sso_region` | Region associated with the Identity Center configuration |
+| `sso_registration_scopes` | Access scope used during registration |
 
-### 8.3 Why are there two Regions?
+### Important concept — SSO Region vs workload Region
 
-The session section locates the sign-in service. The profile chooses an assignment and default workload Region. Here Identity Center is in Northern Virginia and the intended EC2 workload is in Mumbai. Changing the SSO Region to fix an empty EC2 listing can break login. The assigned permission set name may appear within a longer generated role name in STS.
+Observe these settings.
 
-### 8.4 From browser sign-in to temporary credentials
+```ini
+sso_region = us-east-1
+region = ap-south-1
+```
+
+They have different purposes.
+
+- `sso_region` tells the CLI where the Identity Center service is configured.
+- `region` determines the default Region for supported workload service requests.
+
+You can authenticate through an Identity Center instance configured in Northern Virginia and manage EC2 instances in Mumbai.
+
+## 8.4 Logging in
+
+```bash
+aws sso login --profile learning
+```
+
+A simplified flow is:
+
+```text
+AWS CLI
+   |
+   v
+Browser authentication
+   |
+   v
+Identity Provider
+   |
+   v
+MFA and sign-in approval
+   |
+   v
+Identity Center session
+   |
+   v
+Account and role assignment
+   |
+   v
+Temporary AWS credentials
+   |
+   v
+AWS service requests
+```
+
+<details>
+<summary>Mermaid diagram — Identity Center login and STS caller lookup</summary>
 
 ```mermaid
 sequenceDiagram
@@ -299,78 +799,193 @@ sequenceDiagram
     User->>User: Compare with the intended account and role
 ```
 
-### 8.5 An alternative for an eligible personal console identity
+</details>
 
-For an eligible non-root IAM or federated console identity, AWS CLI v2.32.0 or later supports `aws login --profile learning`. This requires appropriate sign-in permissions, described by AWS under SignInLocalDevelopmentAccess. Review the browser identity before approving. Use the Identity Center flow if that is your access method. Do not create long-lived keys to work around a failed login. [AWS CLI console login](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)
+Supported providers can refresh temporary credentials while the underlying authentication session remains valid.
 
-## 9. How the CLI chooses credentials
+Eventually, interactive authentication may be required again.
 
-### 9.1 Common credential providers
+Reference — [AWS CLI IAM Identity Center authentication](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html).
 
-When two terminals run the same command, one may load a different environment or configuration file. First find the source of the credentials, then determine which identity they represent. This table groups common sources by use case. The [CLI precedence reference](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html) describes resolution order.
+## 8.5 An alternative for your personal AWS account
 
-| Source | Where you may encounter it |
+If your personal account does not use Identity Center, AWS also supports browser-based console authentication for local development through:
+
+```bash
+aws login --profile learning
+```
+
+This requires AWS CLI version **2.32.0 or later** and appropriate sign-in permissions for the eligible identity.
+
+For our practicals, use an approved non-root identity.
+
+This feature is useful because it provides temporary CLI credentials without requiring you to maintain permanent IAM access keys.
+
+Reference — [AWS CLI login using console credentials](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
+
+You should choose the authentication method appropriate for your account.
+
+---
+
+# 9. Credential provider chain
+
+This is one of today's most important DevOps concepts.
+
+When you execute:
+
+```bash
+aws ec2 describe-instances
+```
+
+How does the AWS CLI determine which credentials to use?
+
+It can obtain credentials through several different mechanisms.
+
+These mechanisms are known as **credential providers**.
+
+## 9.1 Common credential providers
+
+| Credential source | Example use case |
 |---|---|
-| Environment variables | A shell or CI runner with exported credentials |
-| Assume-role configuration | A deployment profile that first uses another source identity |
-| Web identity | A workload exchanging an identity token for role credentials |
-| IAM Identity Center | Engineers choosing an assigned account and permission set |
-| Shared credentials or config file | Local profiles with credentials or provider settings |
-| Console login | Temporary developer access through browser sign-in |
-| External credential process | A configured program supplies credentials |
-| Container credentials | An Amazon ECS task with an assigned task role |
-| Instance profile | An application running with a role attached to an EC2 instance |
+| Environment variables | Temporary shell credentials or CI/CD |
+| Assume role configuration | Cross-account deployments |
+| Web identity | Federated workload access, including common CI/CD patterns |
+| IAM Identity Center | Employee access |
+| Shared credentials file | Locally stored credentials |
+| Login credentials | Browser-based local development login |
+| External credential process | Credential-management integration |
+| AWS configuration file | Profile-specific settings and supported credentials |
+| Container credentials | ECS workloads |
+| Instance profile credentials | EC2 workloads |
 
-### 9.2 Why a shell can surprise you
+The exact resolution behavior depends on the client, profile configuration and credential provider.
 
-Treat credential selection and Region selection as separate questions. Named profiles normally live in `~/.aws/config`. Shared credentials may also be present in `~/.aws/credentials`. Environment variables can redirect those files. In an ordinary shell, `--profile learning` explicitly selects the profile for this invocation. Setting `AWS_PROFILE=learning` alone can leave exported access keys taking precedence. A profile can itself obtain credentials from another source. Inspect what was resolved and verify the result. [CLI configuration sources](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html) and [file settings](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
+The AWS CLI documents its [configuration and credential precedence](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html).
 
-| Environment variable | What it can influence |
-|---|---|
-| `AWS_PROFILE` | Selected named profile |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | Credentials inherited by a child process |
-| `AWS_CONFIG_FILE`, `AWS_SHARED_CREDENTIALS_FILE` | Locations of the configuration and credentials files |
-| `AWS_REGION`, `AWS_DEFAULT_REGION` | Destination Region for compatible requests |
+## 9.2 Environment variables
 
-Imagine a previous job exported temporary credentials, then you selected a learning profile in the same shell. The prompt updates. The old variables may still be present. Check their names without disclosing values.
+Common AWS-related environment variables include:
+
+```bash
+AWS_PROFILE
+AWS_REGION
+AWS_DEFAULT_REGION
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_SESSION_TOKEN
+AWS_CONFIG_FILE
+AWS_SHARED_CREDENTIALS_FILE
+```
+
+These variables can influence how the AWS CLI resolves configuration and credentials.
+
+For example:
+
+```bash
+export AWS_PROFILE=learning
+```
+
+This selects a named profile for subsequent compatible commands in that shell.
+
+```bash
+aws sts get-caller-identity
+```
+
+The intention is to use the learning profile.
+
+However, exported credential variables can take precedence over profile-based credentials selected through `AWS_PROFILE`.
+
+This is a common source of unexpected account selection.
+
+### Example situation
+
+Imagine your shell contains:
+
+```text
+AWS_PROFILE=learning
+
+AWS_ACCESS_KEY_ID=<credentials from another session>
+AWS_SECRET_ACCESS_KEY=<credentials from another session>
+AWS_SESSION_TOKEN=<credentials from another session>
+```
+
+You may expect the learning account because `AWS_PROFILE` says `learning`.
+
+The CLI may resolve the exported credentials instead.
+
+This is one reason we use explicit profile selection and verify the effective identity.
+
+```bash
+aws sts get-caller-identity --profile learning
+```
+
+Explicit `--profile` selection is different from merely setting `AWS_PROFILE`. The profile itself can also obtain credentials through another configured provider.
+
+### Safe way to inspect AWS environment variables
+
+Avoid printing credential values into a terminal that might be recorded or shared.
+
+Instead, print only variable names.
 
 ```bash
 python3 - <<'PY'
 import os
+
 for name in sorted(os.environ):
     if name.startswith("AWS_"):
         print(name)
 PY
 ```
 
-If you see unexpected sources, pause. Inspect the trusted profile configuration privately or open an isolated personal session. Do not delete shared configuration while troubleshooting.
+Example output:
 
-## 10. AWS Security Token Service
-
-AWS Security Token Service (STS) can issue temporary credentials and identify a caller. These operations answer different questions.
-
-| Operation | What it does |
-|---|---|
-| `GetCallerIdentity` | Identifies the principal that made the request |
-| `AssumeRole` | Requests temporary credentials for an IAM role |
-| `AssumeRoleWithWebIdentity` | Exchanges a supported web identity token for role credentials |
-| `AssumeRoleWithSAML` | Uses a federated SAML assertion to request role credentials |
-| `GetSessionToken` | Issues temporary session credentials in supported scenarios such as MFA-backed IAM user access |
-
-### 10.1 Verify your effective identity
-
-```bash
-aws sts get-caller-identity --profile learning --region ap-south-1 --output json --no-cli-pager
+```text
+AWS_DEFAULT_REGION
+AWS_PROFILE
+AWS_REGION
 ```
 
-| Option | Why we include it |
-|---|---|
-| `--profile learning` | Select the intended profile for this invocation |
-| `--region ap-south-1` | Choose the requested Region for the STS call |
-| `--output json` | Make the response fields explicit |
-| `--no-cli-pager` | Print directly to the terminal |
+This allows you to identify which configuration variables are present without exposing their values.
 
-The command asks STS to describe the caller. It does not assume a new role as its API operation, although a configured credential provider may assume a role to obtain the credentials used to call STS. Here is a fictional response for a conventional role session.
+---
+
+# 10. AWS STS — Security Token Service
+
+AWS STS stands for **AWS Security Token Service**.
+
+STS provides APIs associated with temporary security credentials and identity information.
+
+Some important STS operations include:
+
+| API | Purpose |
+|---|---|
+| `GetCallerIdentity` | Identify the effective caller |
+| `AssumeRole` | Obtain temporary credentials for an IAM role |
+| `AssumeRoleWithWebIdentity` | Obtain role credentials using a supported web identity token |
+| `AssumeRoleWithSAML` | Obtain role credentials using SAML-based federation |
+| `GetSessionToken` | Obtain temporary credentials under supported IAM user scenarios |
+
+We will cover role assumption, trust policies, federation and session permissions in the IAM module.
+
+Today, we focus on `GetCallerIdentity`.
+
+## 10.1 The command every DevOps engineer should know
+
+```bash
+aws sts get-caller-identity
+```
+
+When working with multiple accounts, I recommend explicitly specifying the intended profile.
+
+```bash
+aws sts get-caller-identity \
+  --profile learning \
+  --region ap-south-1 \
+  --output json \
+  --no-cli-pager
+```
+
+An illustrative response:
 
 ```json
 {
@@ -380,109 +995,330 @@ The command asks STS to describe the caller. It does not assume a new role as it
 }
 ```
 
-| Part | Meaning |
-|---|---|
-| Account | Account containing the effective calling identity. Preserve it as a string, including leading zeroes. |
-| arn / aws / sts | Amazon Resource Name prefix, partition and service namespace for this session |
-| Empty field after sts | This session ARN carries no workload Region. The CLI Region option applies to this request. |
-| assumed-role / TrainingReadOnly | A role session using this role name |
-| practice-42 | Session name, which can change across logins. It is insufficient to prove a human's identity. |
-| UserId | Identifier whose format depends on the principal type. For a role session it includes the role's unique ID and session name. |
+Let's understand every field.
 
-## 11. How to read an Amazon Resource Name
+### Account
 
-An Amazon Resource Name (ARN) identifies a resource or principal. Its field layout depends on the service. Learn the structure and you can often spot a wrong target before touching infrastructure.
+```json
+"Account": "111111111111"
+```
+
+This identifies the AWS account containing the effective calling identity.
+
+If you intended to work in your personal learning account, compare this value with the account ID independently obtained from your trusted account details.
+
+Treat account IDs as strings because they may contain leading zeroes.
+
+### UserId
+
+```json
+"UserId": "AROAEXAMPLE:practice-42"
+```
+
+This identifier depends on the calling principal type.
+
+For an assumed role, it includes information associated with the role's unique ID and session name.
+
+### Arn
+
+```json
+"Arn": "arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/practice-42"
+```
+
+This identifies the effective principal making the request.
+
+---
+
+# 11. Understanding ARN in depth
+
+ARN stands for **Amazon Resource Name**.
+
+An ARN provides a standardized identifier for AWS resources and identities.
+
+A general ARN format is:
 
 ```text
 arn:partition:service:region:account-id:resource
+```
+
+Different services use different resource formats.
+
+## 11.1 EC2 instance ARN
+
+```text
 arn:aws:ec2:ap-south-1:111111111111:instance/i-0123456789abcdef0
 ```
 
-### 11.1 Break down the EC2 example
-
-| Component | Value | What to check |
+| Component | Value | Meaning |
 |---|---|---|
-| Prefix | `arn` | Standard ARN prefix |
+| Prefix | `arn` | Amazon Resource Name |
 | Partition | `aws` | Standard commercial AWS partition |
 | Service | `ec2` | Elastic Compute Cloud |
 | Region | `ap-south-1` | Mumbai |
-| Account | `111111111111` | Expected resource owner |
-| Resource | `instance/i-0123456789abcdef0` | Resource type and specific instance ID |
+| Account | `111111111111` | Owning account |
+| Resource type | `instance` | EC2 instance |
+| Resource ID | `i-0123456789abcdef0` | Specific instance |
 
-### 11.2 Compare an IAM user, a role and a session
-
-```text
-IAM user     arn:aws:iam::111111111111:user/learning-user
-IAM role     arn:aws:iam::111111111111:role/TrainingReadOnly
-                                     ↓ assumed by an authorized caller
-STS session  arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/practice-42
-```
-
-Compare the session ARN with `arn:aws:iam::111111111111:role/TrainingReadOnly`. The latter describes a persistent IAM role. The former represents a particular session. Neither ARN contains the secret needed to act as that principal.
-
-A second person may receive a different session for that same role. If the role session changes after a fresh login, compare the account, actual role name and session context before concluding that access changed.
-
-### 11.3 Why some ARN fields are empty
-
-The IAM examples omit Region. The general-purpose S3 bucket ARN `arn:aws:s3:::example-learning-bucket` omits both Region and account ID. The bucket still has an owner and a Region. You cannot infer either from that ARN alone. See [AWS ARN formats](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html).
-
-## 12. Can STS succeed while EC2 denies access?
-
-**Yes.** Imagine you run the identity command and see the expected account and role. Your next command fails.
-
-```bash
-aws ec2 describe-instances --profile learning --region ap-south-1
-```
+## 11.2 IAM user ARN
 
 ```text
-An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation
+arn:aws:iam::111111111111:user/learning-user
 ```
 
-AWS documents a special property of [GetCallerIdentity](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html). It requires no permission grant, and even an explicit deny of that operation does not hide the caller information. The request still needs valid credentials and connectivity. Success says nothing about whether the caller can read bills, list instances or launch one. Each subsequent request has its own authorization decision.
+Notice the empty Region field.
 
-**Authentication** establishes the caller's identity. **Authorization** determines whether that identity may perform the specific operation in context. In this example, start by checking whether the expected role is authorized for `ec2:DescribeInstances` and whether applicable controls restrict it. Repeated logins with the same role will not add a missing permission.
+IAM is a global service within its partition.
 
-## 13. Which Region wins?
+## 11.3 IAM role ARN
 
-For a standard AWS CLI v2 regional request the first applicable Region below wins.
+```text
+arn:aws:iam::111111111111:role/TrainingReadOnly
+```
 
-1. Explicit `--region` option
-2. `AWS_REGION`
-3. `AWS_DEFAULT_REGION`
-4. Selected profile's `region`
+This identifies the IAM role.
 
-| Source | Example | Location |
-|---|---|---|
-| Profile | `ap-south-1` | Mumbai |
-| `AWS_DEFAULT_REGION` | `us-east-1` | Northern Virginia |
-| `AWS_REGION` | `ap-southeast-1` | Singapore |
-| `--region` | `ap-south-2` | Hyderabad |
+## 11.4 Assumed-role ARN
+
+```text
+arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/practice-42
+```
+
+This identifies a session created by assuming the role.
+
+Understand the difference between these two.
+
+```text
+IAM Role
+arn:aws:iam::111111111111:role/TrainingReadOnly
+                           |
+                           | AssumeRole
+                           v
+Role Session
+arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/practice-42
+```
+
+The IAM role is the persistent identity configuration.
+
+The role session represents temporary access obtained through that role.
+
+Multiple people and workloads can potentially assume the same role if its trust configuration and applicable permissions allow them to do so.
+
+They can have different session identities.
+
+## 11.5 S3 bucket ARN
+
+```text
+arn:aws:s3:::example-learning-bucket
+```
+
+The bucket ARN does not include the Region or account ID in this format.
+
+This is an important reminder that ARN formats are service-specific.
+
+---
+
+# 12. An important interview question about STS
+
+### Does `aws sts get-caller-identity` require an IAM permission?
+
+**No.**
+
+AWS documents that this operation requires no permission grant.
+
+Even if a policy explicitly denies `sts:GetCallerIdentity`, AWS can still return the identity information.
+
+You still need usable credentials and network connectivity to make the authenticated request.
+
+Reference — [AWS STS GetCallerIdentity](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html).
+
+### Consider this situation
 
 ```bash
-aws ec2 describe-instances --profile learning --region ap-south-2
+aws sts get-caller-identity
 ```
 
-The explicit option in this example sends the regional request to Hyderabad. Omitting the flag leaves Singapore. Reading only the profile would suggest Mumbai in both cases. Check for custom endpoints and wrappers as well. [AWS CLI environment variable precedence](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html)
-
-### 13.1 The case of the missing instance
-
-A deployment succeeded, yet an EC2 listing returns this response.
+Output:
 
 ```json
-{"Reservations": []}
+{
+  "Account": "111111111111",
+  "Arn": "arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/demo"
+}
 ```
 
-An empty result describes one query. Before deploying a duplicate instance, confirm the account and role, the actual deployment Region, resource ID, filters and lifecycle state. For an approved profile you can compare the stored Region with the resolved configuration.
+Then:
+
+```bash
+aws ec2 describe-instances
+```
+
+Returns:
+
+```text
+UnauthorizedOperation
+```
+
+Is this possible?
+
+**Yes.**
+
+The first command established the caller identity.
+
+The second request requires an authorization decision for the corresponding EC2 operation.
+
+A valid identity can lack permission to perform an action.
+
+This connects directly to our Day 1 discussion.
+
+| Concept | Question answered |
+|---|---|
+| Authentication | Who are you? |
+| Authorization | Are you allowed to perform this action? |
+
+---
+
+# 13. AWS Region selection and precedence
+
+Suppose your profile contains:
+
+```ini
+[profile learning]
+region = ap-south-1
+```
+
+Your shell contains:
+
+```bash
+export AWS_DEFAULT_REGION=us-east-1
+export AWS_REGION=ap-southeast-1
+```
+
+You execute:
+
+```bash
+aws ec2 describe-instances \
+  --profile learning \
+  --region ap-south-2
+```
+
+Which Region will be selected?
+
+**Hyderabad — `ap-south-2`.**
+
+For standard AWS CLI v2 regional requests, the Region precedence is:
+
+```text
+Highest priority
+       |
+       v
+Explicit --region argument
+       |
+       v
+AWS_REGION
+       |
+       v
+AWS_DEFAULT_REGION
+       |
+       v
+Profile region configuration
+       |
+       v
+Lowest priority
+```
+
+| Configuration source | Region | Priority |
+|---|---|---|
+| `--region` | Hyderabad | 1 |
+| `AWS_REGION` | Singapore | 2 |
+| `AWS_DEFAULT_REGION` | Northern Virginia | 3 |
+| Profile | Mumbai | 4 |
+
+If you remove the explicit `--region` option, Singapore becomes the selected Region in this example.
+
+Reference — [AWS CLI environment variable precedence](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html).
+
+## Production troubleshooting example
+
+Your teammate informs you that an EC2 instance is running.
+
+You execute:
+
+```bash
+aws ec2 describe-instances
+```
+
+The response contains:
+
+```json
+{
+  "Reservations": []
+}
+```
+
+You conclude that no instance exists.
+
+That conclusion may be incorrect.
+
+Possible explanations include:
+
+- You selected the wrong AWS account.
+- You selected the wrong Region.
+- A filter excluded the instance.
+- The deployment used another role or account.
+- The instance was terminated.
+- You inspected a different environment.
+
+### Recommended investigation sequence
+
+```bash
+aws sts get-caller-identity --profile learning
+```
+
+```bash
+aws configure list --profile learning
+```
 
 ```bash
 aws configure get region --profile learning
-aws configure list --profile learning
-aws sts get-caller-identity --profile learning --region ap-south-1
 ```
 
-The first reads a stored setting. The second shows effective settings and their sources and may resolve credentials, so keep its output private. The third identifies the caller. None of these can tell you which Region a separate deployment provider selected. Compare with the deployment's own configuration.
+Then, if authorized in the intended learning account:
 
-## 14. Where Terraform and CI/CD can change identity
+```bash
+aws ec2 describe-instances \
+  --profile learning \
+  --region ap-south-1
+```
+
+Always establish the scope of your investigation before interpreting an empty result.
+
+---
+
+# 14. Why identity verification is especially important in Terraform and CI/CD
+
+Imagine the following deployment architecture.
+
+```text
+GitHub Actions
+      |
+      v
+Bootstrap IAM Role
+Account A
+      |
+      | AssumeRole
+      v
+Deployment IAM Role
+Account B
+      |
+      v
+Terraform AWS Provider
+      |
+      v
+EC2 / VPC / RDS resources
+```
+
+<details>
+<summary>Mermaid diagram — Verifying the final Terraform role</summary>
 
 ```mermaid
 flowchart TD
@@ -495,13 +1331,85 @@ flowchart TD
     Verify -->|Yes| Resources["Target EC2, VPC or database resources"]
 ```
 
-A pipeline checks STS with a bootstrap role in account A. A deployment provider then assumes a deployment role in B. The first result is accurate about A, yet insufficient for deploying to B. Check the identity at the stage that uses the final credentials. Also check the configured target resource, provider alias and Region. Some resource policies permit cross-account access without switching roles. STS identifies the caller, while a bucket or queue can belong to someone else.
+</details>
 
-**Before approving a plan**, check the environment, state location, provider configuration, role and target Region together. A correct state location can still be paired with an unintended deployment role. If you cannot explain how a provider obtained its credentials, pause before applying changes.
+Suppose your pipeline executes an identity check before Terraform assumes the deployment role.
 
-## 15. How AWS usage becomes a bill
+The output shows Account A.
 
-Launching one EC2 instance can start several independent meters. Compute is one. Storage, public addresses, monitoring, snapshots and network traffic can each have their own pricing dimensions. A useful estimate starts by listing what the architecture creates.
+Terraform later assumes a role in Account B and creates infrastructure there.
+
+The original identity check was correct for the bootstrap stage.
+
+However, it did not establish the final deployment identity.
+
+### What should a production deployment verify?
+
+- Expected AWS account ID.
+- Expected deployment role.
+- Expected Region.
+- Expected environment.
+- Expected Terraform provider configuration.
+- Expected infrastructure state location.
+- Actual credentials used at the deployment stage.
+
+This is why we will revisit caller verification when we study Terraform, GitHub Actions, OIDC and cross-account IAM roles.
+
+---
+
+# 15. Understanding AWS billing
+
+Now let's move to another important DevOps responsibility.
+
+**Cost management begins before infrastructure creation.**
+
+Every infrastructure decision can introduce one or more billing dimensions.
+
+An EC2 instance, for example, can involve:
+
+- Instance compute usage.
+- EBS storage.
+- Provisioned storage performance.
+- Public IPv4 addresses.
+- Data transfer.
+- Snapshots.
+- Monitoring.
+- Load balancing.
+- Network infrastructure.
+
+Launching one logical application can produce multiple independent billing items.
+
+## 15.1 How AWS usage becomes a bill
+
+A simplified model looks like this.
+
+```text
+               AWS Resource
+                    |
+                    v
+              Resource Usage
+                    |
+                    v
+                  Metering
+                    |
+                    v
+              Pricing Rules
+                    |
+                    v
+           Discounts and Credits
+                    |
+                    v
+               Billing Data
+                    |
+          ┌─────────┼─────────┐
+          |         |         |
+          v         v         v
+        Bills      Cost      AWS
+                 Explorer   Budgets
+```
+
+<details>
+<summary>Mermaid diagram — From metered usage to alerts</summary>
 
 ```mermaid
 flowchart TD
@@ -514,96 +1422,278 @@ flowchart TD
     Data --> Budget["Budgets<br/>Threshold alerts"]
 ```
 
-Billing runs independently of the deployment. Resource use is metered, rated according to the pricing model, incorporated into billing data, then evaluated by reporting tools. Notifications come later. A stopped resource can have prior charges arriving in reports and a live resource can exist before any charge appears.
+</details>
 
-## 16. Stopping compute and deleting storage
+The stages operate asynchronously.
+
+A resource can be running even though its charges are not yet visible in your billing dashboard.
+
+The reverse can also occur. Charges may appear after you have already deleted the resource because earlier usage has only recently been processed.
+
+---
+
+# 16. Stopping resources vs deleting resources
+
+This is one of the most common AWS cost-management mistakes.
+
+Suppose you create an EC2 instance with an EBS volume.
 
 ```text
-Hour 0             Hour 2                                Hour 24
-Compute  [ running ] stopped ...................................
-Storage  [ provisioned and still retained                     ]
+        EC2 Instance
+             |
+             v
+        EBS Volume
 ```
 
-### 16.1 Work through both meters
-
-Suppose compute costs $0.12 per running hour and an attached volume costs $0.02 per provisioned hour for this size. Ignore credits, taxes, transfer, rounding and real service-specific units. The instance runs for two hours. The volume remains for 24 hours in total.
+When you stop the instance:
 
 ```text
-Compute         2 × $0.12 = $0.24
-Volume         24 × $0.02 = $0.48
-Total                       $0.72
-After the stop 22 × $0.02 = $0.44 of that total
+        EC2 Instance
+           STOPPED
+             |
+             v
+        EBS Volume
+        STILL EXISTS
 ```
 
-The final line is already included. During the first two hours both meters ran. If both had ended at hour two, the total would have been $0.28. Stopping a typical EBS-backed On-Demand instance stops its running compute usage once stopped. Retained EBS storage can still accrue charges. [EC2 lifecycle and billing](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+For a typical EBS-backed On-Demand instance, running compute usage stops once the instance reaches the stopped state.
 
-If a hypothetical $0.72 credit covers the entire eligible cost, the amount due for this example can be zero while usage and credit consumption are real. When comparing reports, align the account, dates, services, cost metric and handling of credits. A budget tracking net spend may fail to warn about rapid credit use. Check the plan balance separately.
+The EBS volume remains provisioned and can continue generating storage charges.
 
-### 16.2 What else could keep accruing charges?
+Reference — [EC2 instance lifecycle and billing](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html).
 
-| Resource | What to inspect at cleanup |
+## 16.1 Cost calculation example
+
+Let's use fictional prices to understand the mechanism.
+
+These are educational values, not actual AWS pricing.
+
+| Resource | Example rate |
+|---|---:|
+| EC2 compute | $0.12 per running hour |
+| EBS volume | $0.02 per provisioned hour |
+
+Suppose:
+
+- You launch an EC2 instance.
+- You use it for two hours.
+- You stop the instance.
+- Its EBS volume remains provisioned for 24 hours in total.
+
+### Compute cost
+
+```text
+2 × $0.12 = $0.24
+```
+
+### Storage cost
+
+```text
+24 × $0.02 = $0.48
+```
+
+### Total cost
+
+```text
+Compute = $0.24
+Storage = $0.48
+----------------
+Total   = $0.72
+```
+
+Of the total storage cost, $0.44 accumulated after the instance stopped.
+
+```text
+22 × $0.02 = $0.44
+```
+
+If you had removed all disposable resources after two hours, the simplified total would have been:
+
+```text
+Compute = 2 × $0.12 = $0.24
+Storage = 2 × $0.02 = $0.04
+----------------------------
+Total               = $0.28
+```
+
+This demonstrates why cleanup must consider all billable dependencies.
+
+## 16.2 Resources we must remember during future practicals
+
+| Resource | Potential cost consideration |
 |---|---|
-| EC2 and EBS | Instance state, retained volumes and provisioned performance |
-| Snapshots | Copies retained independently of the original volume |
-| NAT gateway | Provisioned gateway time and data processing |
+| EC2 | Running instance usage and associated resources |
+| EBS | Provisioned storage, performance and retained volumes |
+| EBS snapshots | Retained snapshot storage |
+| NAT Gateway | Provisioned time and processed data |
 | Load balancer | Provisioned time and usage dimensions |
-| Public IPv4 | Allocated addresses and relevant address usage |
-| RDS | Database compute, storage and retained backups |
-| EKS | Cluster and supporting compute, volumes and networking |
-| CloudWatch | Log ingestion, retention and custom metrics |
-| S3 | Stored objects, versions, requests, retrieval and transfer |
-| Route 53 | Hosted zones, queries and enabled features |
+| Public IPv4 addresses | Address usage where applicable |
+| RDS | Database compute, storage, backups and related features |
+| EKS | Cluster charges and associated infrastructure |
+| CloudWatch | Logs, metrics and other billable features |
+| S3 | Storage, requests, retrieval and data transfer |
+| Route 53 | Hosted zones, queries and other features |
 
-This inventory is a starting point for future labs. Check actual service pricing and account eligibility before provisioning anything.
+We will verify applicable pricing and cleanup procedures when we reach each service.
 
-## 17. Bills, Cost Explorer and AWS Budgets
+---
 
-| Question | Best starting point | Limitation |
-|---|---|---|
-| What still exists right now? | Service inventory in every relevant account and Region | A list can be filtered, paginated or inaccessible |
-| What has AWS estimated for this billing period? | [Bills](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html), expand service and Region | Open-month estimates can change |
-| Which service changed since yesterday? | [Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-enable.html), daily costs grouped by service, then Region | Enabling prepares current-month data in about 24 hours, historical data can take longer |
-| Will someone be alerted? | [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html), inspect metric, scope and recipients | Standard cost budget updates typically occur 8–12 hours apart, up to three times a day |
+# 17. AWS Bills vs Cost Explorer vs AWS Budgets
 
-A permission error on Billing may reflect a missing IAM permission or the account's IAM access setting for the particular console page. The setting alone grants no policy permission. Organization member visibility can differ from payer visibility. [Billing access controls](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/control-access-billing.html)
+AWS provides multiple tools for understanding costs.
 
-### 17.1 Bills — what has AWS charged so far?
+They serve different purposes.
 
-Choose a billing period. Expand the service and Region breakdown where available. An open month's estimate may change. Compare like periods and check whether the view includes multiple accounts before attributing a charge to one exercise.
+| Feature | AWS Bills | Cost Explorer | AWS Budgets |
+|---|---|---|---|
+| Primary purpose | Inspect billing charges | Analyze spending patterns | Monitor spending against targets |
+| Service breakdown | Yes | Yes | Configurable scope |
+| Historical analysis | Billing periods | Detailed analysis | Budget performance |
+| Forecasting | Limited | Supported | Supported where sufficient data exists |
+| Threshold notifications | No | Separate monitoring features | Yes |
+| Automatic spending cap | No | No | No |
+| Typical user | Account owner, finance | DevOps, FinOps | Account owner, DevOps, finance |
 
-### 17.2 Cost Explorer — which change explains the increase?
+## 17.1 AWS Bills
 
-Imagine these fictional costs for two equally long reporting periods.
+The Bills page helps answer questions such as:
 
-| Service group | Earlier | Later | Increase |
-|---|---:|---:|---:|
-| EC2 | $50 | $52 | $2 |
-| EBS | $10 | $12 | $2 |
-| RDS | $40 | $43 | $3 |
-| Network infrastructure | $15 | $95 | $80 |
-| CloudWatch | $5 | $8 | $3 |
-| **Total** | **$120** | **$210** | **$90** |
+- How much has accumulated this month?
+- Which service generated charges?
+- Which Region contributed to those charges?
+- What was the final bill for a previous month?
 
-Network infrastructure explains $80 of the $90 increase, about 89%. Start there. These are grouped categories for the example. In Cost Explorer, group by service, isolate the relevant charges, then inspect Region and usage type. Compare daily usage with the deployment timeline. A jump in gateway hours suggests a different investigation from a jump in bytes processed through an existing gateway.
+The current month's charges are estimates until the billing period is finalized.
 
-### 17.3 Budgets — when would you get an alert?
+Official reference — [Understanding your AWS bill](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html).
 
-For an illustrative $5 monthly budget, 50% actual equals $2.50 already measured and 80% forecast equals a $4 projected monthly total. Forecasts depend on available history. An email alert alone never shuts anything down. Even configured actions depend on when data arrives, what the action covers and whether it succeeds. See [cost budget setup](https://docs.aws.amazon.com/cost-management/latest/userguide/create-cost-budget.html).
+## 17.2 AWS Cost Explorer
 
-| Example alert | Threshold | Is it exceeded at $2.10 actual and $4.30 forecast? |
+Cost Explorer helps investigate spending patterns.
+
+Imagine your monthly expenditure increases unexpectedly.
+
+| Service | Previous month | Current month |
+|---|---:|---:|
+| EC2 | $50 | $52 |
+| EBS | $10 | $12 |
+| RDS | $40 | $43 |
+| Network infrastructure | $15 | $95 |
+| CloudWatch | $5 | $8 |
+| **Total** | **$120** | **$210** |
+
+These are fictional amounts.
+
+The total increase is $90.
+
+Network infrastructure contributes $80 of the increase.
+
+You would then investigate the relevant dimensions.
+
+```text
+Total AWS cost
+       |
+       v
+Group by service
+       |
+       v
+Identify the largest increase
+       |
+       v
+Group or filter by Region
+       |
+       v
+Inspect usage type
+       |
+       v
+Correlate with deployments and resource inventory
+```
+
+This may reveal new NAT Gateway usage, network data processing or another network-related billing item.
+
+Cost Explorer data can take time to become available after initial activation. AWS documents approximately 24 hours for current-month data after enabling it, with older data potentially requiring longer.
+
+Reference — [Enabling AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-enable.html).
+
+## 17.3 AWS Budgets
+
+AWS Budgets helps monitor selected costs and usage against configured targets.
+
+For our learning example, suppose you choose a monthly budget of $5.
+
+You could configure notifications like these.
+
+| Threshold | Amount | Notification type |
 |---|---:|---|
-| 20% actual | $1.00 | Yes |
-| 50% actual | $2.50 | No |
-| 80% forecast | $4.00 | Yes, if the forecast is available |
-| 100% actual | $5.00 | No |
+| 20% | $1.00 | Actual |
+| 50% | $2.50 | Actual |
+| 80% | $4.00 | Forecasted |
+| 100% | $5.00 | Actual |
 
-A Paid account can incur $20 of applicable charges despite a $5 notification threshold. Alerts depend on the reporting delay, filters, recipient and cost metric. Decide how you will respond before creating the alert.
+These are illustrative values. Choose an amount appropriate for your own finances and account.
 
-## 18. Practical
+### Actual vs forecasted spending
 
-### 18.1 Offline — block a deployment to the wrong account
+**Actual spending** refers to costs already reflected in the selected billing data.
 
-Run this example in a shell. The two IDs are deliberately different. Predict the exit status before reading the output.
+**Forecasted spending** estimates spending for the remainder of the budget period using available data.
+
+For example:
+
+```text
+Monthly budget      = $5.00
+Current actual cost = $2.10
+Forecasted cost     = $4.30
+```
+
+With a 50% actual threshold and an 80% forecasted threshold:
+
+- The actual threshold is $2.50.
+- The forecasted threshold is $4.00.
+- The forecasted threshold has been exceeded.
+- The actual threshold has not yet been exceeded.
+
+Forecast availability depends on sufficient historical data.
+
+### Very important — AWS Budgets is not a hard spending limit
+
+Consider the following situation.
+
+```text
+Configured monthly budget = $5
+Actual resource usage     = $20
+```
+
+AWS can still charge the applicable $20 on a Paid account.
+
+A budget email does not automatically terminate infrastructure.
+
+Standard AWS cost budget information is updated up to three times daily, with updates typically occurring 8–12 hours apart.
+
+An expensive resource can generate charges before you receive a notification.
+
+AWS Budgets also supports configured actions, but those have their own scope, permissions and execution limitations.
+
+Official references — [Managing costs with AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) and [Creating a cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/create-cost-budget.html).
+
+---
+
+# 18. Today's practical
+
+We have two practical paths.
+
+- **Practical A** works completely offline without an AWS account.
+- **Practical B** uses an existing personal learning account or an explicitly authorized sandbox.
+
+I have verified the offline exercise locally. I have not accessed your AWS accounts or created any AWS resources.
+
+## Practical A — Simulate an account mismatch
+
+### Objective
+
+Understand how a deployment can detect an unexpected AWS account before proceeding.
+
+Run this simplified example locally.
 
 ```bash
 python3 - <<'PY'
@@ -621,7 +1711,7 @@ print("Account matched")
 PY
 ```
 
-Expected output for the mismatched account
+Expected output:
 
 ```text
 ERROR: AWS account mismatch
@@ -630,103 +1720,504 @@ Actual: 222222222222
 Deployment blocked
 ```
 
-The process exits with status 1. A CI job configured to stop on failure can use that result to block a later step. Replace only the actual account with `111111111111` and try again. You should see `Account matched` with exit status 0.
+### What did we learn?
 
-**What is still missing?** This toy example trusts its inputs and checks only the account. An administrator session in the intended account would also pass. The [full practical](PRACTICAL.md#2-run-a-local-failure-exercise) adds an exact role check, Region comparison and missing evidence. It also calculates the storage cost from section 16.
+The expected account was defined independently of the observed account.
 
-### 18.2 Optional live path — gather evidence
+The comparison failed.
 
-Use only the intended learning profile. If you lack an approved account, complete the offline path. No infrastructure deployment is required.
+The program returned a non-zero exit status.
 
-1. Check `aws --version` and `aws configure list-profiles`. A local profile name does not prove the assignment.
-2. Inspect AWS variable names as shown in section 9. Investigate unexpected work configuration before continuing.
-3. Choose the applicable sign-in method from section 8. Check the account in the browser before approving.
-4. Compare the stored Region with the resolved settings from section 13.
-5. Run the STS command from section 10 and compare both account and principal with your independent target. An unexpected admin role is a reason to stop.
-6. Check the browser account separately. Review the billing period, plan, credits and service breakdown if available. Treat missing visibility as unknown.
-7. Draft a monthly budget on paper or inspect the console setup. Choose the thresholds from section 17, a private recipient and no actions. Cancel without saving for this exercise.
-8. Record only sanitized findings. Follow the [practical sign-out instructions](PRACTICAL.md#7-prove-the-lab-is-over), especially if you have other SSO sessions on this machine.
+A correctly configured CI/CD pipeline can use that failure to prevent subsequent deployment steps.
 
-## 19. Production troubleshooting scenarios
+### Additional exercise
 
-### 19.1 CLI shows account A, Terraform targets B
+Change:
 
-Trace the provider alias, assumed role and credentials injected into the runner. Compare them with the intended deployment identity. Verify again in the same provider context before approving. A local CLI lookup cannot settle a question about a remote runner.
+```python
+actual_account = "222222222222"
+```
 
-### 19.2 Yesterday the CLI worked, today it says ExpiredToken
+To:
 
-Check whether the shell inherited a temporary session or uses a refreshable provider. For the approved Identity Center profile, renew with `aws sso login --profile learning` and repeat the caller check. If stale environment credentials remain in use, refreshing a different profile will not change the caller.
+```python
+actual_account = "111111111111"
+```
 
-### 19.3 The profile is named learning, but STS shows another account
+Execute the script again.
 
-Stop before running any workload command. Inspect the selected profile, its credential source, account assignment and any role assumption. Check the browser identity used during login. Repeat the comparison against your original independent expectation. Never change the expected ID just to pass the check.
+Expected output:
 
-### 19.4 Costs rise after stopping every instance
+```text
+Account matched
+```
 
-Start with usage type and usage dates, then compare against the inventory. An increase reported today for compute used yesterday may be delayed billing. Storage usage continuing beyond the stop time suggests something may still exist. Confirm ownership, retention requirements and dependencies before removing any resource.
+The complete practical file contains a more comprehensive exercise that checks five situations.
 
-### 19.5 Quick diagnostic reference
+| Test case | Verified result |
+|---|---|
+| Intended account, role and Region | `MATCH` |
+| Wrong account | `STOP account` |
+| Similar but incorrect role name | `STOP identity` |
+| Wrong Region | `STOP region` |
+| Missing identity evidence | `STOP account` |
 
-| Symptom | First check | Reasoning |
-|---|---|---|
-| Profile could not be found | Profile spelling, selected config file and shell | Local configuration failed before the service operation |
-| ExpiredToken or expired SSO session | Which provider is in use, then renew that session | A broader IAM policy cannot refresh credentials |
-| Correct account, unexpected admin role | Selected assignment, role chain and browser login | A valid session can exceed the intended scope |
-| STS works, Billing denied | Relevant Billing console setting, role and account scope | The operations have different authorization checks |
-| No instances visible after a successful deploy | Check caller, Region, filters and actual deployment target | An empty list in one scope cannot justify a duplicate deployment |
-| Bill grows after cleanup | Compare usage dates, resource types and retained dependencies | Delayed reporting and continuing usage require different responses |
+All five offline test cases passed during my verification.
 
-## 20. A checklist for future infrastructure labs
+The exercise uses simulated data. It does not provide actual AWS authentication or enforce infrastructure permissions.
 
-Before launching, restrict the task's permissions, choose bounded resource sizes, estimate duration, schedule a reminder and write the teardown steps. During the lab, track resources including automatically created dependencies. Afterward verify their final states and revisit billing after the reporting delay. A tag such as ExpiresAt is metadata unless an automation actually acts on it.
+---
 
-### Before creation
+## Practical B — Verify your AWS CLI identity
 
-- [ ] Confirm the account, final role, Region and intended resource owner.
-- [ ] Draw the dependencies and identify the minimum permissions.
-- [ ] List each billable component, estimate usage and decide a stop time.
-- [ ] Decide what data must survive and how you will verify teardown.
+Only perform the live steps using an appropriate personal learning account or authorized sandbox.
 
-### During the exercise
+### Step 1 — Check AWS CLI installation
 
-- [ ] Track lab resource IDs privately, including dependent resources created automatically.
-- [ ] Check resource state, network paths and security settings.
-- [ ] Test the expected behavior and one controlled failure.
-- [ ] Record sanitized observations and investigate unexpected charges or resources.
+```bash
+aws --version
+```
 
-### After the exercise
+Expected format:
 
-- [ ] Check for controllers or automation that would recreate deleted resources.
-- [ ] Remove disposable resources in dependency order. Preserve required data.
-- [ ] Verify volumes, backups, addresses, gateways and inventory in each relevant Region.
-- [ ] Compare later billing data with the expected usage window.
-- [ ] Review your notes for sensitive information before publishing.
+```text
+aws-cli/2.x.x Python/... Darwin/...
+```
 
-## 21. Interview and revision questions
+### Step 2 — List available profiles
 
-### Fundamentals
+```bash
+aws configure list-profiles
+```
 
-1. How does an AWS account differ from a local profile?
-2. How does an IAM user differ from an assumed role session?
-3. Why avoid root access keys?
-4. Which three components make up temporary AWS credentials?
-5. Which two tasks can STS help with?
+Example output:
 
-### Intermediate
+```text
+default
+learning
+development
+staging
+production
+```
 
-6. How can `AWS_PROFILE` and an explicit `--profile` lead to different results?
-7. Which Region wins when `AWS_REGION` and `AWS_DEFAULT_REGION` disagree?
-8. Why can caller identification succeed while an EC2 listing fails?
-9. Why might the SSO Region differ from the workload Region?
-10. How do you distinguish an IAM role ARN from an assumed-role ARN?
+This command lists locally configured profiles.
 
-### Production scenarios
+It does not prove which accounts those profiles access.
 
-11. After a personal GitHub push, what evidence do you need before applying a Terraform plan?
-12. A deployment succeeded and the EC2 listing is empty. What do you investigate first?
-13. Can a Paid account with a $5 budget incur $50 of charges?
-14. Why might storage cost keep growing after you stopped every instance?
-15. A CI job authenticates in account A and deploys into B. Where should you verify identity?
+### Step 3 — Inspect AWS environment variable names
+
+```bash
+python3 - <<'PY'
+import os
+
+for name in sorted(os.environ):
+    if name.startswith("AWS_"):
+        print(name)
+PY
+```
+
+Check whether any unexpected credential-related configuration is present.
+
+Avoid changing your professional profiles while performing this exercise.
+
+### Step 4 — Authenticate to the learning account
+
+If you have an existing Identity Center learning profile:
+
+```bash
+aws sso login --profile learning
+```
+
+Alternatively, if you have an eligible personal console identity and a supported CLI version:
+
+```bash
+aws login --profile learning
+```
+
+Choose the applicable method.
+
+If you have no personal learning account configured, continue with the offline practical for now.
+
+### Step 5 — Inspect the selected configuration
+
+```bash
+aws configure list --profile learning
+```
+
+An illustrative output format:
+
+```text
+      Name           Value            Type
+      ----           -----            ----
+   profile        learning          manual
+access_key    ****************       sso
+secret_key    ****************       sso
+    region      ap-south-1        config-file
+```
+
+The exact output depends on the credential provider and CLI version.
+
+Observe:
+
+- Selected profile.
+- Credential source.
+- Region.
+- Configuration source.
+
+Keep the actual output private.
+
+### Step 6 — Verify the effective caller
+
+```bash
+aws sts get-caller-identity \
+  --profile learning \
+  --region ap-south-1 \
+  --output json \
+  --no-cli-pager
+```
+
+Verify:
+
+- Is the account ID the expected personal learning account?
+- Is the ARN associated with the intended identity?
+- Is the role the expected role?
+- Are you accidentally using an administrative identity?
+- Are you using root credentials?
+
+If you discover an unexpected account or identity, stop the live exercise.
+
+### Step 7 — Inspect billing visibility
+
+Open [AWS Billing and Cost Management](https://console.aws.amazon.com/cost-management/).
+
+Verify the browser account independently.
+
+Navigate to:
+
+```text
+AWS Management Console
+    └── Billing and Cost Management
+        ├── Bills
+        ├── Cost Explorer
+        ├── Budgets
+        └── Free Tier or account plan information
+```
+
+Observe:
+
+- Current account plan.
+- Current estimated charges.
+- Available credits, where applicable.
+- Services contributing to expenses.
+- Existing budgets.
+- Existing notification thresholds.
+
+If Cost Explorer is disabled, you can skip enabling it during today's exercise.
+
+If billing access is denied, this may involve IAM permissions, account billing-access settings or organization-level visibility.
+
+AWS documents these distinctions in [Billing and Cost Management access controls](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/control-access-billing.html).
+
+### Step 8 — Design a budget
+
+For today's practical, you can draft a budget without saving it.
+
+Navigate to:
+
+```text
+Billing and Cost Management
+         |
+         v
+       Budgets
+         |
+         v
+    Create budget
+         |
+         v
+  Customize (advanced)
+         |
+         v
+      Cost budget
+```
+
+Example configuration:
+
+| Field | Example value |
+|---|---|
+| Budget name | `personal-aws-learning` |
+| Period | Monthly |
+| Budgeting method | Fixed |
+| Amount | $5 |
+| Scope | Intended learning account, all relevant services and Regions |
+| Alert 1 | 50% actual |
+| Alert 2 | 80% forecasted |
+| Notification | Personal monitored email |
+| Budget actions | None for this exercise |
+
+Review the available cost metrics and treatment of credits.
+
+Cancel the draft before saving for the observation-only exercise.
+
+The [complete practical document](PRACTICAL.md) includes detailed instructions, expected results, troubleshooting, cost calculations and cleanup.
+
+---
+
+# 19. Production troubleshooting scenarios
+
+Let's connect today's learning with real DevOps responsibilities.
+
+## Scenario 1 — AWS CLI works, but Terraform deploys to another account
+
+### Symptoms
+
+```text
+AWS CLI caller identity → Account A
+Terraform resources     → Account B
+```
+
+### Possible causes
+
+- Terraform provider assumes another IAM role.
+- Terraform has an explicit profile configured.
+- A provider alias targets a different account.
+- The pipeline uses different credentials from your local shell.
+- The execution environment injects credentials.
+
+### Investigation
+
+Inspect the provider configuration, role assumption, execution environment and final deployment identity.
+
+---
+
+## Scenario 2 — Yesterday the AWS CLI worked, today it fails
+
+### Error
+
+```text
+ExpiredToken
+```
+
+### Possible cause
+
+The temporary credentials have expired.
+
+### Investigation
+
+Identify the authentication method.
+
+For an Identity Center profile, renew the appropriate session.
+
+```bash
+aws sso login --profile learning
+```
+
+Then verify:
+
+```bash
+aws sts get-caller-identity --profile learning
+```
+
+After renewing credentials, investigate any separate permission errors that remain.
+
+---
+
+## Scenario 3 — Correct profile, incorrect AWS account
+
+### Symptoms
+
+```text
+Profile name → learning
+Account ID   → unexpected account
+```
+
+### Possible causes
+
+- Incorrect profile configuration.
+- Wrong SSO assignment.
+- Unexpected credential source.
+- Cross-account role assumption.
+- Unintended browser identity during login.
+- Environment-based credentials when selecting profiles through environment settings.
+
+### Investigation order
+
+1. Inspect the configuration source.
+2. Inspect AWS environment variable names.
+3. Verify the selected profile.
+4. Verify the configured role or assignment.
+5. Run `GetCallerIdentity`.
+6. Compare the result with independently established expectations.
+
+---
+
+## Scenario 4 — AWS charges continue after stopping EC2
+
+### Possible causes
+
+- Retained EBS volumes.
+- Retained snapshots.
+- Allocated public IPv4 resources.
+- Existing load balancers.
+- Existing NAT Gateways.
+- Other environments or Regions.
+- Delayed reporting of earlier usage.
+
+### Investigation
+
+Start with the billing service and usage-type breakdown.
+
+Then correlate that information with the actual infrastructure inventory.
+
+Avoid deleting resources until ownership and dependencies are understood.
+
+---
+
+# 20. Our standard checklist for every future AWS practical
+
+From now onward, whenever we work on a resource-creating AWS practical, we will cover these three phases.
+
+## Before creation
+
+- [ ] Verify the intended AWS account.
+- [ ] Verify the effective IAM identity.
+- [ ] Verify the Region.
+- [ ] Understand the architecture.
+- [ ] Identify required permissions.
+- [ ] Identify all billable resources.
+- [ ] Estimate potential expenses.
+- [ ] Define a cleanup plan.
+- [ ] Establish an expected completion time.
+
+## During creation
+
+- [ ] Observe resource IDs.
+- [ ] Understand automatically created dependencies.
+- [ ] Verify resource states.
+- [ ] Understand network connectivity.
+- [ ] Inspect applicable security configuration.
+- [ ] Test both successful and failure scenarios.
+- [ ] Record sanitized observations.
+
+## After completion
+
+- [ ] Remove disposable resources in the appropriate dependency order.
+- [ ] Verify that automation will not recreate them.
+- [ ] Check retained volumes and snapshots.
+- [ ] Check allocated network resources.
+- [ ] Verify the final resource inventory.
+- [ ] Revisit billing after the reporting delay.
+- [ ] Record learning and troubleshooting observations.
+- [ ] Review learning documents for sensitive information before publishing.
+
+---
+
+# 21. Interview and revision questions
+
+Try answering these without looking back at the documentation.
+
+### Basic level
+
+1. What is the difference between an AWS account and an AWS CLI profile?
+2. What is the difference between an IAM user and an assumed role?
+3. Why should root access keys be avoided?
+4. What are the three credential components required when using temporary AWS credentials?
+5. What is AWS STS?
+
+### Intermediate level
+
+6. What is the difference between `AWS_PROFILE` and explicitly using `--profile`?
+7. What happens when `AWS_REGION` and `AWS_DEFAULT_REGION` contain different values?
+8. Why can `GetCallerIdentity` succeed while `DescribeInstances` fails?
+9. What is the difference between the SSO Region and workload Region?
+10. How does an IAM role ARN differ from an assumed-role ARN?
+
+### Production-level scenarios
+
+11. You have successfully switched to your personal GitHub account. How would you establish that Terraform will deploy into your personal AWS account?
+12. A deployment succeeded, but you cannot find the EC2 instance. What would you investigate first?
+13. You configured an AWS budget of $5. Can your account generate $50 in charges?
+14. You stopped every EC2 instance, but storage-related expenses continue. Why?
+15. Your CI/CD pipeline authenticates in Account A and deploys into Account B. At which stage should you verify the deployment identity?
+
+---
+
+# 22. Today's key takeaways
+
+Remember these eight points.
+
+1. **A profile name is a local configuration label.** Always verify the effective caller.
+2. **GitHub, AWS, Kubernetes and Terraform can use independent credentials.**
+3. **Temporary credentials have an expiration and require a session token.**
+4. **Authentication and authorization are separate decisions.**
+5. **`aws sts get-caller-identity` is an essential identity-verification command.**
+6. **Account, identity and Region must be verified independently.**
+7. **AWS budget notifications do not impose a guaranteed spending cap.**
+8. **Stopping a workload can leave other billable resources provisioned.**
+
+---
+
+# 23. Learning progress
+
+Your repository is now organized as follows.
+
+```text
+aws/
+└── 01_aws_foundations/
+    ├── README.md
+    │
+    ├── 01_day_aws_as_an_api_driven_platform/
+    │   ├── DOCS.md
+    │   └── PRACTICAL.md
+    │
+    ├── 02_day_accounts_regions_availability_zones_and_failure_boundaries/
+    │   ├── DOCS.md
+    │   └── PRACTICAL.md
+    │
+    └── 03_day_learning_account_cli_identity_and_cost_visibility/
+        ├── DOCS.md
+        └── PRACTICAL.md
+```
+
+| Day | Topic | Teaching | GitHub |
+|---|---|---|---|
+| 01 | AWS as an API-driven platform | ✅ Presented | ✅ Pushed |
+| 02 | Accounts, Regions, Availability Zones and failure boundaries | ✅ Presented | ✅ Pushed |
+| 03 | Learning account, CLI identity and cost visibility | ✅ Presented | ✅ Pushed |
+| 04 | IAM principals, identities, authentication and federation | Upcoming | Pending |
+
+I also updated the course README, topic index, glossary and progress records. Your practical completion and understanding remain unconfirmed until you share your results or demonstrate your understanding.
+
+No AWS account was accessed, no cloud infrastructure was created, and no future topic folder has been created.
+
+---
+
+# Next — Module 02: AWS IAM
+
+Our next lesson begins one of the most important AWS subjects for a DevOps engineer.
+
+**Day 4 — Principals, identities, authentication and federation**
+
+We will study:
+
+- What IAM is and why AWS needs it.
+- IAM users, groups, roles and principals.
+- Root identity vs administrative permissions.
+- Authentication vs authorization in greater depth.
+- Identity federation.
+- How EC2 applications obtain AWS credentials.
+- How CI/CD pipelines obtain temporary credentials.
+- Why IAM roles are fundamental to AWS architecture.
+- Real production identity design patterns.
+
+The following IAM lessons will cover policies, policy evaluation, trust relationships, cross-account access, permission boundaries, explicit denies and troubleshooting in depth.
+
+We will give IAM as much time as necessary before moving to VPC networking.
+
+Whenever you are ready, say **`next`**.
+
+---
+
+## Additional study material
 
 <details>
 <summary>Reveal the 15 answers after attempting the questions</summary>
@@ -749,7 +2240,8 @@ Before launching, restrict the task's permissions, choose bounded resource sizes
 
 </details>
 
-### Eight quick checks before a live lab
+<details>
+<summary>Eight quick checks before a live lab</summary>
 
 1. Why can a personal GitHub push and a company AWS session coexist?
 2. Where do you get the expected account ID so your check can catch mistakes?
@@ -776,19 +2268,62 @@ Before launching, restrict the task's permissions, choose bounded resource sizes
 
 </details>
 
-## 22. Key takeaways
+</details>
 
-1. Choose the expected account independently before observing the actual caller.
-2. GitHub, terminal, browser and deployment identities can all differ.
-3. Temporary AWS credentials include a session token and expire.
-4. Authentication and authorization answer different questions.
-5. STS identifies the caller for a specific request.
-6. Verify the final account, role, resource and Region together.
-7. A budget alert can arrive after spending has crossed the threshold.
-8. Stopping compute can leave independently billed resources behind.
+<details>
+<summary>Account boundaries and troubleshooting reference</summary>
 
-**Try explaining the opening scenario in your own words.** A personal GitHub push succeeded, your prompt still shows a work identity and your plan proposes one instance. Which facts do you still need before deploying? How would you know later that all billable resources were cleaned up?
+### What two virtual private clouds (VPCs) protect
 
-[Open the complete practical](PRACTICAL.md) · [Return to Foundations](../README.md)
+Suppose development and production use separate virtual private clouds (VPCs). Network routing can keep an application in development from connecting directly to a production database. Now consider a cleanup job calling the EC2 control plane. If its role can delete eligible volumes across the account, a mistake in its filter can select production storage. Network separation alone cannot narrow the permissions of that API caller.
 
-**Next lesson — Day 4, IAM principals, identities, authentication and federation.** We will trace how a person, a CI job and an EC2 workload each obtain access.
+An **organizational unit (OU)** groups accounts for governance. The organization root is the top-level container in the hierarchy. The root *user* discussed next is a sign-in identity for an account. Those two meanings of root are easy to confuse. See [AWS Organizations terminology](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html).
+
+If the cleanup role has access only to development, the job cannot simply use that same authority to administer production. Separation also lets you apply stricter controls in production, review spending by environment and keep development from consuming some production quotas. Check for role trust and resource policies that deliberately allow access across accounts.
+
+### Your learning account
+
+Use a personal account dedicated to labs or a sandbox explicitly provided for learning. A distinct account gives resources their own ownership boundary. It does not rule out shared billing, organizational restrictions, cross-account permissions or accidental use of a different profile.
+
+Record these privately before a lab.
+
+| Decision | Example only | Why decide in advance |
+|---|---|---|
+| Account and owner | 111111111111, personal sandbox | Compare against a trusted console or account assignment |
+| Expected identity | TrainingReadOnly role | A correct account can still contain an overly powerful role |
+| Workload Region | ap-south-1, Mumbai | Region selection determines where regional resources are inspected |
+| Allowed work | Identify caller and inspect billing if permitted | Unexpected access is a reason to investigate |
+| Cost owner and alert destination | Learner, monitored personal inbox | Someone must notice and act |
+| Stop time and evidence | End of lab, resource inventory checked again | A browser tab closing does not cancel an AWS resource |
+
+If you lack a sandbox, the offline exercise is sufficient to practice the decisions. There is no need to borrow a company profile.
+
+### Locate the failure before changing anything
+
+| What you see | Where to start | Why |
+|---|---|---|
+| `command not found: aws` | CLI installation and shell path | The AWS client never started. |
+| Profile could not be found | Spelling, config location and selected shell | The command could not load the requested profile. |
+| Unable to locate credentials | Credential provider and login setup | There is no usable credential source for signing. |
+| `ExpiredToken` | Session renewal | Adding IAM permissions cannot renew a token. |
+| You must specify a Region | Effective Region settings | The client needs a regional destination. |
+| Could not connect to endpoint URL | Endpoint, DNS, proxy and connectivity | A policy edit cannot fix a connection failure. |
+| Invalid security token | Credential source and completeness of the session | A temporary key pair also needs its matching token. |
+| `AccessDenied` or `UnauthorizedOperation` | Caller, requested action, target and policies | Determine what AWS evaluated before changing access. |
+
+### Quick diagnostic reference
+
+| Symptom | First check | Reasoning |
+|---|---|---|
+| Profile could not be found | Profile spelling, selected config file and shell | Local configuration failed before the service operation |
+| ExpiredToken or expired SSO session | Which provider is in use, then renew that session | A broader IAM policy cannot refresh credentials |
+| Correct account, unexpected admin role | Selected assignment, role chain and browser login | A valid session can exceed the intended scope |
+| STS works, Billing denied | Relevant Billing console setting, role and account scope | The operations have different authorization checks |
+| No instances visible after a successful deploy | Check caller, Region, filters and actual deployment target | An empty list in one scope cannot justify a duplicate deployment |
+| Bill grows after cleanup | Compare usage dates, resource types and retained dependencies | Delayed reporting and continuing usage require different responses |
+
+[Temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html) · [ARN formats](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html)
+
+</details>
+
+[Foundations index](../README.md) · [Complete practical](PRACTICAL.md) · [Current progress](../../PROGRESS.md)

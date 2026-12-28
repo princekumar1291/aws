@@ -26,7 +26,7 @@ Each day folder contains exactly these two main learning documents:
 - **DOCS.md:** detailed theory, mechanisms, diagrams, worked examples, operational scenarios, troubleshooting reasoning, official references, and understanding questions.
 - **PRACTICAL.md:** practical prerequisites, numbered steps, explained commands or console actions, expected results, verification, failure exercises, cleanup, and learner observations.
 
-Both files start with a descriptive Day N and topic heading. DOCS.md has an explicit **What we will learn** section. PRACTICAL.md has an explicit **What we will learn through this practical** section. Keep full detailed content beneath those learning objectives; the objectives are not a replacement for the lesson.
+Both files start with a descriptive Day N and topic heading. DOCS.md uses the exact learning objectives heading from the chat lesson. PRACTICAL.md has an explicit **What we will learn through this practical** section. Keep full detailed content beneath those learning objectives; the objectives are not a replacement for the lesson.
 
 Do not combine different days in the same pair of documents. Preserve each day's existing explanations, commands, answers, and observations when making revisions. Additional runnable assets can be created only when an actual exercise needs them.
 
@@ -59,7 +59,9 @@ Saying **next** continues the next manageable learning unit. Do not impose a man
 
 ## Match the lesson in chat
 
-Use Day 3 in AWS Foundations as the example for DOCS.md. Save the full lesson taught in chat with comparable depth, order and examples. A reader should be able to learn from the file without opening the conversation. Include the motivating DevOps scenario, numbered sections, diagrams, comparison tables, explained commands and output, worked examples, failure diagnosis, a practical walkthrough, revision questions with answers, key takeaways and the next topic where relevant. Keep the complete runnable lab and learner observations in PRACTICAL.md. Preserve follow-up explanations in the relevant lesson and omit private details and chat housekeeping. Compare DOCS.md with the teaching response before publishing.
+Use a single Markdown lesson for chat and DOCS.md. Write it once, save it and deliver the same teaching text verbatim in chat. Preserve the exact wording, heading levels, numbering, paragraph breaks, emphasis, separators, tables, diagrams (including Mermaid), code, sample output, troubleshooting steps, questions and takeaways in the same order. Do not summarize, rephrase or write a separate version. Include the practical walkthrough in both and keep the full standalone lab in PRACTICAL.md.
+
+Read back the file before delivering the lesson. Keep any Git status update or workspace navigation outside the shared lesson. Use public-safe examples in both copies and portable links in the repository. Preserve existing material and append follow-up explanations to the relevant lesson in the same words. The Day 3 lesson uses expandable blocks for additional diagrams and revision material from earlier versions.
 
 ## Diagrams for study
 

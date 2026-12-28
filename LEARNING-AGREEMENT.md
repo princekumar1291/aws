@@ -34,7 +34,7 @@ If expansion changes the future sequence, preserve all started day numbers, dire
 
 ## Format of a normal detailed lesson
 
-Use the [Day 3 lesson](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) as the model for future DOCS.md files. Write the full lesson as taught in chat, including the reasoning, diagrams, examples, explained commands, expected output and troubleshooting. Keep the same teaching sequence and depth so the file works independently. Include a practical walkthrough in the lesson and keep the full procedure in PRACTICAL.md.
+The [Day 3 lesson](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) shows the requested presentation. Write every lesson once in Markdown and use that exact text in both chat and DOCS.md. Keep every heading, paragraph, example, table, code block, diagram, question and answer in the same order with the same formatting. Keep private information out of both. Put any file links or publishing notes specific to chat outside the lesson. Keep the full hands-on lab in PRACTICAL.md as well.
 
 1. State the lesson, prerequisites, learning outcomes, and why a DevOps engineer needs it.
 2. Build a precise mental model from first principles.
@@ -57,7 +57,7 @@ When a topic starts, create its numbered topic folder and README.md index. The i
 
 When a day starts, create the lesson's numbered day folder from CURRICULUM.json. The folder number is the global course day number. Inside it create:
 
-- DOCS.md with a descriptive day/topic title and **What we will learn** heading, followed by the full detailed explanations, mechanisms, diagrams, examples, operational scenarios, troubleshooting, references, and understanding questions.
+- DOCS.md with a descriptive day/topic title and the same learning objectives heading as in chat, followed by the full detailed explanations, mechanisms, diagrams, examples, operational scenarios, troubleshooting, references, and understanding questions.
 - PRACTICAL.md with a descriptive day/topic title and **What we will learn through this practical** heading, followed by prerequisites, numbered steps, explained commands or actions, expected results, verification, failures, cleanup, and learner observations.
 
 Keep each day's material in its own pair of files. Preserve existing answers and results in that day's practical document. Update the topic index as lessons are taught. Future lessons may be listed as planned without creating their folders.
