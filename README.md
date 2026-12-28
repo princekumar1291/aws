@@ -1,0 +1,53 @@
+# AWS learning workspace
+
+A detailed AWS course for a DevOps engineer with 1.5 years of experience. Use around six months as a flexible planning horizon. Understanding, hands-on ability, architecture, and troubleshooting take priority over finishing quickly.
+
+The current outline contains 90 lessons and can expand with smaller explanations, practical sessions, and revision. It is not a fixed completion limit.
+
+## Start here
+
+- [Current topic: AWS foundations](01_aws_foundations/README.md)
+- [Course roadmap](ROADMAP.md)
+- [Learning progress](PROGRESS.md)
+- [Learning agreement](LEARNING-AGREEMENT.md)
+- [Glossary](GLOSSARY.md)
+
+## Folder structure
+
+Each numbered topic contains a README.md index and a separate numbered day folder for each lesson we have started. Day-folder numbers follow the global course day number.
+
+Current learning folders:
+
+```text
+aws/
+  01_aws_foundations/
+    README.md
+    01_day_aws_as_an_api_driven_platform/
+      DOCS.md
+      PRACTICAL.md
+    02_day_accounts_regions_availability_zones_and_failure_boundaries/
+      DOCS.md
+      PRACTICAL.md
+```
+
+No other topic or day folder has been created. Day 3 and later topics are listed in the plan and will be created when requested.
+
+## What each document contains
+
+| File | Purpose |
+|---|---|
+| Topic README.md | Folder details, learning goal, day names, lesson subjects, status, and links to existing day files. |
+| Each day's DOCS.md | A clear learning heading and full explanations, internals, diagrams, examples, production reasoning, troubleshooting, and questions. |
+| Each day's PRACTICAL.md | A clear practical-learning heading and complete numbered procedures, command explanations, expected results, checks, cleanup, and learner observations. |
+
+## Continue learning
+
+Days 1 and 2 have been presented. Say **next** to begin Day 3: Learning account, CLI identity, and cost visibility. This will create only Day 3's folder within 01_aws_foundations.
+
+Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
+
+Take the time each concept needs. There is no fixed weekly-hours requirement. Course days are learning units, not automatically elapsed calendar days; one unit can take several sessions. Create detailed material when requested, and expand the outline when useful.
+
+## Resume in another chat
+
+Point the tutor to `.` and ask it to read AGENTS.md, LEARNING-AGREEMENT.md, progress.json, PROGRESS.md, and the current topic README before continuing.

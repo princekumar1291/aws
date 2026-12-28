@@ -1,0 +1,105 @@
+{
+  "schema_version": 4,
+  "learner": {
+    "role": "DevOps engineer",
+    "experience_years": 1.5,
+    "goal_months": 6,
+    "skills_allowed": false,
+    "timeline_flexible": true,
+    "learning_priority": "Detailed understanding and practical ability; extend the course as needed."
+  },
+  "course": {
+    "total_lessons": 90,
+    "planned_hours_per_week": null,
+    "day_numbers_are": "planned study slots, not elapsed calendar days",
+    "planned_topics": 38,
+    "pace_policy": "Learner-led; no fixed weekly-hours requirement and no compression to fit a deadline.",
+    "lesson_count_fixed": false,
+    "current_outline_lessons": 90,
+    "planning_horizon_months": 6
+  },
+  "course_status": "in_progress",
+  "current_lesson_day": 2,
+  "last_presented_lesson_day": 2,
+  "next_lesson_day": 3,
+  "prepared_lesson_days": [
+    1,
+    2
+  ],
+  "presented_lesson_days": [
+    1,
+    2
+  ],
+  "practiced_lesson_days": [],
+  "understood_lesson_days": [],
+  "skipped_lesson_days": [],
+  "open_questions": [],
+  "revision_queue": [],
+  "session_log": [
+    {
+      "event": "workspace_prepared",
+      "detail": "90-lesson course scaffolded; first detailed lesson prepared; no lesson presented yet."
+    },
+    {
+      "event": "workspace_layout_updated",
+      "detail": "Use numbered topic folders created only when that topic starts, with DOCS.md and PRACTICAL.md. Previous scaffold preserved in a verified ZIP archive. No lesson presented or progress advanced."
+    },
+    {
+      "event": "deleted_material_acknowledged",
+      "detail": "The learner deleted the previous course archive. Removed active archive references and prepared-material locations. Prepare lessons directly when requested; learning position unchanged."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 1,
+      "title": "AWS as an API-driven platform",
+      "detail": "Created only 01_aws_foundations with DOCS.md and PRACTICAL.md; prepared the detailed lesson and local/tabletop exercises for delivery in this turn. Learner practical and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 2,
+      "title": "Accounts, Regions, Availability Zones, and failure boundaries",
+      "detail": "Appended Day 2 to the same two topic files for delivery in this turn. Covered placement, scope, AZ naming and IDs, dependency failures, and surviving capacity. Checked the local calculator and command syntax; no AWS account operations were executed. Learner exercises and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_subfolders_adopted",
+      "detail": "Created a topic README listing folder details, day names, and subjects. Moved existing Day 1 and Day 2 sections into numbered day folders with DOCS.md and PRACTICAL.md and explicit learning headings. Preserved all existing lesson sections and learner-note areas. Day 3 and future topics remain uncreated; learning position unchanged."
+    },
+    {
+      "event": "depth_prioritized_over_deadline",
+      "detail": "Learner prioritizes detailed understanding even if learning takes six months. Replaced the three-month deadline with a flexible six-month planning horizon. The 90-lesson outline is expandable; add focused explanations, practical work, troubleshooting, and revision as needed. Current lesson, next lesson, completed material, and folder-creation policy unchanged."
+    }
+  ],
+  "workspace": {
+    "folder_naming": "NN_topic_name; use the folder field from CURRICULUM.json",
+    "folder_creation": "on_topic_start",
+    "topic_files": [
+      "README.md"
+    ],
+    "created_topic_folders": [
+      "01_aws_foundations"
+    ],
+    "topic_index_file": "README.md",
+    "day_folder_naming": "NN_day_topic_name; prefix is the global course day number",
+    "day_folder_creation": "on_lesson_start",
+    "lesson_files": [
+      "DOCS.md",
+      "PRACTICAL.md"
+    ],
+    "created_lesson_folders": [
+      "01_aws_foundations/01_day_aws_as_an_api_driven_platform",
+      "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries"
+    ]
+  },
+  "prepared_material_locations": {
+    "1": {
+      "storage": "workspace",
+      "documentation": "01_aws_foundations/01_day_aws_as_an_api_driven_platform/DOCS.md#day-1",
+      "practical": "01_aws_foundations/01_day_aws_as_an_api_driven_platform/PRACTICAL.md#day-1"
+    },
+    "2": {
+      "storage": "workspace",
+      "documentation": "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2",
+      "practical": "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/PRACTICAL.md#day-2"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# Working AWS glossary
+
+This is a starting vocabulary, not a replacement for the detailed lessons. Definitions will be refined as the course reaches each concept.
+
+| Term | Working meaning |
+|---|---|
+| Service | A named AWS product exposing capabilities through documented interfaces. |
+| Resource | A particular thing created or managed through a service, such as one instance or bucket. |
+| API | A defined interface for requesting operations and receiving results. |
+| Control plane | The interfaces and mechanisms for managing a service's configuration and resources. |
+| Data plane | The path providing the service's primary workload function. |
+| Principal | The identity making a request; the precise form matters during authorization. |
+| Authentication | Establishing the identity associated with a request. |
+| Authorization | Deciding whether that identity may perform the requested action in its context. |
+| Account | An AWS resource-ownership and administrative boundary; organizational controls can apply above it. |
+| Region | A geographic AWS deployment area containing multiple Availability Zones. |
+| Availability Zone | A location within a Region made up of one or more discrete data centers. |
+| Blast radius | The set of users, systems, or data affected by a particular failure or change. |
+| State | Information that must persist or be reconstructed for the system to behave correctly. |
+| Desired state | A description of how a system should be configured. |
+| Observed state | What inspection and telemetry show the system is doing now. |
+| RPO | Recovery point objective: how much data loss over time the business can tolerate. |
+| RTO | Recovery time objective: how long the business can tolerate recovery taking. |
+| Idempotency | An operation or workflow property that permits retries without an additional unintended effect. |
+| Least privilege | Granting the permissions needed for the task, with appropriate scope and conditions. |
+| Failure domain | A boundary within which one failure can affect multiple components. |
+| AZ ID | A consistent identifier for the same physical Availability Zone across AWS accounts. |
+| Regional resource | A resource scoped to the Region where it is created; inspect its own service behavior. |
+| Zonal resource | A resource with placement in one Availability Zone. |
+| Redundancy | Additional components or copies intended to preserve required behavior under specified failures. |
+| Failover | Switching to an alternative component or environment when the active one cannot serve the requirement. |
+| Availability | Whether the required operation can be completed when needed. |
+| Durability | Retention of stored information despite relevant failure scenarios. |
+
+Foundational definitions are introduced with official references in [Day 1](01_aws_foundations/01_day_aws_as_an_api_driven_platform/DOCS.md#day-1) and [Day 2](01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2). Terms used in later modules receive service-specific treatment there.
+

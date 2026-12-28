@@ -1,0 +1,12 @@
+.DS_Store
+.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan

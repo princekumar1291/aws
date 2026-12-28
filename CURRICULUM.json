@@ -1,0 +1,1938 @@
+{
+  "schema_version": 4,
+  "total_lessons": 90,
+  "topics": [
+    {
+      "slug": "aws-foundations",
+      "title": "AWS foundations",
+      "depth": "Detailed",
+      "goal": "Understand AWS as an API-driven platform and reason about scope, ownership, and failure.",
+      "prerequisites": [],
+      "lessons": [
+        {
+          "day": 1,
+          "number": 1,
+          "title": "AWS as an API-driven platform",
+          "exercise": "Draw the path from a deployment request to a running application; separate administration from application traffic.",
+          "file": "01_day_aws_as_an_api_driven_platform/DOCS.md",
+          "anchor": "day-1",
+          "practical_file": "01_day_aws_as_an_api_driven_platform/PRACTICAL.md",
+          "practical_anchor": "day-1",
+          "folder": "01_day_aws_as_an_api_driven_platform",
+          "day_name": "Day 1",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 2,
+          "number": 2,
+          "title": "Accounts, Regions, Availability Zones, and failure boundaries",
+          "exercise": "Design a two-AZ deployment on paper and identify what still fails when a dependency is shared.",
+          "file": "02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md",
+          "anchor": "day-2",
+          "practical_file": "02_day_accounts_regions_availability_zones_and_failure_boundaries/PRACTICAL.md",
+          "practical_anchor": "day-2",
+          "folder": "02_day_accounts_regions_availability_zones_and_failure_boundaries",
+          "day_name": "Day 2",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 3,
+          "number": 3,
+          "title": "Learning account, CLI identity, and cost visibility",
+          "exercise": "Prepare a learning-account checklist, verify identity if access is available, and document a cost and cleanup plan.",
+          "file": "03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md",
+          "anchor": "day-3",
+          "practical_file": "03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md",
+          "practical_anchor": "day-3",
+          "folder": "03_day_learning_account_cli_identity_and_cost_visibility",
+          "day_name": "Day 3",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 1,
+      "endDay": 3,
+      "number": 1,
+      "folder": "01_aws_foundations",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "iam",
+      "title": "IAM and STS",
+      "depth": "Detailed",
+      "goal": "Reason about who can do what, on which resource, under which conditions, and diagnose denied requests.",
+      "prerequisites": [
+        "aws-foundations"
+      ],
+      "lessons": [
+        {
+          "day": 4,
+          "number": 1,
+          "title": "Principals, identities, authentication, and federation",
+          "exercise": "Map a human login, a CI job, and an EC2 workload to appropriate identities and credentials.",
+          "file": "04_day_principals_identities_authentication_and_federation/DOCS.md",
+          "anchor": "day-4",
+          "practical_file": "04_day_principals_identities_authentication_and_federation/PRACTICAL.md",
+          "practical_anchor": "day-4",
+          "folder": "04_day_principals_identities_authentication_and_federation",
+          "day_name": "Day 4",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 5,
+          "number": 2,
+          "title": "Policy JSON and the basics of policy evaluation",
+          "exercise": "Write narrowly scoped policy examples and evaluate allow, implicit deny, and explicit deny cases.",
+          "file": "05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md",
+          "anchor": "day-5",
+          "practical_file": "05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md",
+          "practical_anchor": "day-5",
+          "folder": "05_day_policy_json_and_the_basics_of_policy_evaluation",
+          "day_name": "Day 5",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 6,
+          "number": 3,
+          "title": "Roles, trust policies, STS, and temporary credentials",
+          "exercise": "Trace an AssumeRole request from the caller through trust to the resulting role session.",
+          "file": "06_day_roles_trust_policies_sts_and_temporary_credentials/DOCS.md",
+          "anchor": "day-6",
+          "practical_file": "06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md",
+          "practical_anchor": "day-6",
+          "folder": "06_day_roles_trust_policies_sts_and_temporary_credentials",
+          "day_name": "Day 6",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 7,
+          "number": 4,
+          "title": "Resource policies, permission boundaries, and organization policies",
+          "exercise": "Work through permission scenarios without assuming every policy combines in the same way.",
+          "file": "07_day_resource_policies_permission_boundaries_and_organization_policies/DOCS.md",
+          "anchor": "day-7",
+          "practical_file": "07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md",
+          "practical_anchor": "day-7",
+          "folder": "07_day_resource_policies_permission_boundaries_and_organization_policies",
+          "day_name": "Day 7",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 8,
+          "number": 5,
+          "title": "Cross-account access, OIDC, conditions, and least privilege",
+          "exercise": "Design a CI-to-AWS role with constrained trust and separate environment permissions.",
+          "file": "08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md",
+          "anchor": "day-8",
+          "practical_file": "08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md",
+          "practical_anchor": "day-8",
+          "folder": "08_day_cross_account_access_oidc_conditions_and_least_privilege",
+          "day_name": "Day 8",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 9,
+          "number": 6,
+          "title": "IAM troubleshooting and an integrated access lab",
+          "exercise": "Diagnose denied calls using the caller, action, resource, context, and relevant policy layers.",
+          "file": "09_day_iam_troubleshooting_and_an_integrated_access_lab/DOCS.md",
+          "anchor": "day-9",
+          "practical_file": "09_day_iam_troubleshooting_and_an_integrated_access_lab/PRACTICAL.md",
+          "practical_anchor": "day-9",
+          "folder": "09_day_iam_troubleshooting_and_an_integrated_access_lab",
+          "day_name": "Day 9",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 4,
+      "endDay": 9,
+      "number": 2,
+      "folder": "02_iam",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "vpc",
+      "title": "VPC networking",
+      "depth": "Detailed",
+      "goal": "Trace traffic through AWS networks and systematically explain reachability and isolation.",
+      "prerequisites": [
+        "aws-foundations",
+        "iam"
+      ],
+      "lessons": [
+        {
+          "day": 10,
+          "number": 1,
+          "title": "CIDR, IP addressing, VPCs, and subnets",
+          "exercise": "Plan non-overlapping address ranges and explain subnet capacity and AZ placement.",
+          "file": "10_day_cidr_ip_addressing_vpcs_and_subnets/DOCS.md",
+          "anchor": "day-10",
+          "practical_file": "10_day_cidr_ip_addressing_vpcs_and_subnets/PRACTICAL.md",
+          "practical_anchor": "day-10",
+          "folder": "10_day_cidr_ip_addressing_vpcs_and_subnets",
+          "day_name": "Day 10",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 11,
+          "number": 2,
+          "title": "Route tables, internet gateways, and public versus private subnets",
+          "exercise": "Trace inbound and outbound paths and identify the conditions needed for internet reachability.",
+          "file": "11_day_route_tables_internet_gateways_and_public_versus_private_subnets/DOCS.md",
+          "anchor": "day-11",
+          "practical_file": "11_day_route_tables_internet_gateways_and_public_versus_private_subnets/PRACTICAL.md",
+          "practical_anchor": "day-11",
+          "folder": "11_day_route_tables_internet_gateways_and_public_versus_private_subnets",
+          "day_name": "Day 11",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 12,
+          "number": 3,
+          "title": "Security groups, network ACLs, and connection tracking",
+          "exercise": "Debug a TCP request and its return traffic against both filtering layers.",
+          "file": "12_day_security_groups_network_acls_and_connection_tracking/DOCS.md",
+          "anchor": "day-12",
+          "practical_file": "12_day_security_groups_network_acls_and_connection_tracking/PRACTICAL.md",
+          "practical_anchor": "day-12",
+          "folder": "12_day_security_groups_network_acls_and_connection_tracking",
+          "day_name": "Day 12",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 13,
+          "number": 4,
+          "title": "Outbound connectivity, NAT, and VPC endpoints",
+          "exercise": "Compare egress and private service-access designs, including dependency and cost implications.",
+          "file": "13_day_outbound_connectivity_nat_and_vpc_endpoints/DOCS.md",
+          "anchor": "day-13",
+          "practical_file": "13_day_outbound_connectivity_nat_and_vpc_endpoints/PRACTICAL.md",
+          "practical_anchor": "day-13",
+          "folder": "13_day_outbound_connectivity_nat_and_vpc_endpoints",
+          "day_name": "Day 13",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 14,
+          "number": 5,
+          "title": "VPC DNS, resolvers, private hosted zones, and hybrid resolution",
+          "exercise": "Trace an application hostname lookup and distinguish DNS failure from routing failure.",
+          "file": "14_day_vpc_dns_resolvers_private_hosted_zones_and_hybrid_resolution/DOCS.md",
+          "anchor": "day-14",
+          "practical_file": "14_day_vpc_dns_resolvers_private_hosted_zones_and_hybrid_resolution/PRACTICAL.md",
+          "practical_anchor": "day-14",
+          "folder": "14_day_vpc_dns_resolvers_private_hosted_zones_and_hybrid_resolution",
+          "day_name": "Day 14",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 15,
+          "number": 6,
+          "title": "VPC Flow Logs and a reachability troubleshooting method",
+          "exercise": "Investigate controlled failures using packet direction, routes, filters, DNS, and flow evidence.",
+          "file": "15_day_vpc_flow_logs_and_a_reachability_troubleshooting_method/DOCS.md",
+          "anchor": "day-15",
+          "practical_file": "15_day_vpc_flow_logs_and_a_reachability_troubleshooting_method/PRACTICAL.md",
+          "practical_anchor": "day-15",
+          "folder": "15_day_vpc_flow_logs_and_a_reachability_troubleshooting_method",
+          "day_name": "Day 15",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 16,
+          "number": 7,
+          "title": "Peering, Transit Gateway, VPN, and a multi-AZ network design",
+          "exercise": "Compare connectivity patterns and produce a network diagram with explicit traffic paths.",
+          "file": "16_day_peering_transit_gateway_vpn_and_a_multi_az_network_design/DOCS.md",
+          "anchor": "day-16",
+          "practical_file": "16_day_peering_transit_gateway_vpn_and_a_multi_az_network_design/PRACTICAL.md",
+          "practical_anchor": "day-16",
+          "folder": "16_day_peering_transit_gateway_vpn_and_a_multi_az_network_design",
+          "day_name": "Day 16",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 10,
+      "endDay": 16,
+      "number": 3,
+      "folder": "03_vpc",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "ec2",
+      "title": "EC2",
+      "depth": "Detailed",
+      "goal": "Operate virtual machines as reproducible application capacity with secure access and useful diagnostics.",
+      "prerequisites": [
+        "vpc",
+        "iam"
+      ],
+      "lessons": [
+        {
+          "day": 17,
+          "number": 1,
+          "title": "Instance families, AMIs, CPU architecture, and capacity",
+          "exercise": "Choose compute for example workloads and explain compatibility and capacity constraints.",
+          "file": "17_day_instance_families_amis_cpu_architecture_and_capacity/DOCS.md",
+          "anchor": "day-17",
+          "practical_file": "17_day_instance_families_amis_cpu_architecture_and_capacity/PRACTICAL.md",
+          "practical_anchor": "day-17",
+          "folder": "17_day_instance_families_amis_cpu_architecture_and_capacity",
+          "day_name": "Day 17",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 18,
+          "number": 2,
+          "title": "Instance lifecycle, bootstrapping, user data, and instance metadata",
+          "exercise": "Trace a failed bootstrap from launch through operating-system and application startup.",
+          "file": "18_day_instance_lifecycle_bootstrapping_user_data_and_instance_metadata/DOCS.md",
+          "anchor": "day-18",
+          "practical_file": "18_day_instance_lifecycle_bootstrapping_user_data_and_instance_metadata/PRACTICAL.md",
+          "practical_anchor": "day-18",
+          "folder": "18_day_instance_lifecycle_bootstrapping_user_data_and_instance_metadata",
+          "day_name": "Day 18",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 19,
+          "number": 3,
+          "title": "Instance roles, IMDS, network interfaces, and access",
+          "exercise": "Explain how a workload obtains credentials and how operators access and inspect it.",
+          "file": "19_day_instance_roles_imds_network_interfaces_and_access/DOCS.md",
+          "anchor": "day-19",
+          "practical_file": "19_day_instance_roles_imds_network_interfaces_and_access/PRACTICAL.md",
+          "practical_anchor": "day-19",
+          "folder": "19_day_instance_roles_imds_network_interfaces_and_access",
+          "day_name": "Day 19",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 20,
+          "number": 4,
+          "title": "EC2 operations, status checks, recovery, and purchasing choices",
+          "exercise": "Diagnose a failing instance and compare replacement, recovery, and capacity-purchase decisions.",
+          "file": "20_day_ec2_operations_status_checks_recovery_and_purchasing_choices/DOCS.md",
+          "anchor": "day-20",
+          "practical_file": "20_day_ec2_operations_status_checks_recovery_and_purchasing_choices/PRACTICAL.md",
+          "practical_anchor": "day-20",
+          "folder": "20_day_ec2_operations_status_checks_recovery_and_purchasing_choices",
+          "day_name": "Day 20",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 17,
+      "endDay": 20,
+      "number": 4,
+      "folder": "04_ec2",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "ebs",
+      "title": "EBS",
+      "depth": "Detailed",
+      "goal": "Understand block storage persistence, performance, snapshots, and recovery.",
+      "prerequisites": [
+        "ec2"
+      ],
+      "lessons": [
+        {
+          "day": 21,
+          "number": 1,
+          "title": "Volumes, filesystems, IOPS, throughput, and latency",
+          "exercise": "Trace an application's I/O path and identify whether capacity, IOPS, throughput, or the filesystem is limiting it.",
+          "file": "21_day_volumes_filesystems_iops_throughput_and_latency/DOCS.md",
+          "anchor": "day-21",
+          "practical_file": "21_day_volumes_filesystems_iops_throughput_and_latency/PRACTICAL.md",
+          "practical_anchor": "day-21",
+          "folder": "21_day_volumes_filesystems_iops_throughput_and_latency",
+          "day_name": "Day 21",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 22,
+          "number": 2,
+          "title": "Snapshots, encryption, resizing, and restore workflows",
+          "exercise": "Write and, when practical, exercise a recoverable volume-expansion and restore procedure.",
+          "file": "22_day_snapshots_encryption_resizing_and_restore_workflows/DOCS.md",
+          "anchor": "day-22",
+          "practical_file": "22_day_snapshots_encryption_resizing_and_restore_workflows/PRACTICAL.md",
+          "practical_anchor": "day-22",
+          "folder": "22_day_snapshots_encryption_resizing_and_restore_workflows",
+          "day_name": "Day 22",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 21,
+      "endDay": 22,
+      "number": 5,
+      "folder": "05_ebs",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "s3",
+      "title": "S3",
+      "depth": "Detailed",
+      "goal": "Use object storage securely and reason about API behavior, durability, access, and lifecycle.",
+      "prerequisites": [
+        "iam",
+        "vpc"
+      ],
+      "lessons": [
+        {
+          "day": 23,
+          "number": 1,
+          "title": "Buckets, keys, objects, APIs, consistency, and storage semantics",
+          "exercise": "Model a backup and artifact layout and distinguish object operations from filesystem operations.",
+          "file": "23_day_buckets_keys_objects_apis_consistency_and_storage_semantics/DOCS.md",
+          "anchor": "day-23",
+          "practical_file": "23_day_buckets_keys_objects_apis_consistency_and_storage_semantics/PRACTICAL.md",
+          "practical_anchor": "day-23",
+          "folder": "23_day_buckets_keys_objects_apis_consistency_and_storage_semantics",
+          "day_name": "Day 23",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 24,
+          "number": 2,
+          "title": "Access control, bucket policies, ownership, and encryption",
+          "exercise": "Diagnose bucket-versus-object access and encrypted-object access with example policies.",
+          "file": "24_day_access_control_bucket_policies_ownership_and_encryption/DOCS.md",
+          "anchor": "day-24",
+          "practical_file": "24_day_access_control_bucket_policies_ownership_and_encryption/PRACTICAL.md",
+          "practical_anchor": "day-24",
+          "folder": "24_day_access_control_bucket_policies_ownership_and_encryption",
+          "day_name": "Day 24",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 25,
+          "number": 3,
+          "title": "Versioning, lifecycle, storage classes, and replication",
+          "exercise": "Design retention and recovery for accidental overwrite, deletion, and regional disruption.",
+          "file": "25_day_versioning_lifecycle_storage_classes_and_replication/DOCS.md",
+          "anchor": "day-25",
+          "practical_file": "25_day_versioning_lifecycle_storage_classes_and_replication/PRACTICAL.md",
+          "practical_anchor": "day-25",
+          "folder": "25_day_versioning_lifecycle_storage_classes_and_replication",
+          "day_name": "Day 25",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 26,
+          "number": 4,
+          "title": "Events, multipart transfers, presigned access, and troubleshooting",
+          "exercise": "Trace an upload or download failure and design an artifact-delivery workflow.",
+          "file": "26_day_events_multipart_transfers_presigned_access_and_troubleshooting/DOCS.md",
+          "anchor": "day-26",
+          "practical_file": "26_day_events_multipart_transfers_presigned_access_and_troubleshooting/PRACTICAL.md",
+          "practical_anchor": "day-26",
+          "folder": "26_day_events_multipart_transfers_presigned_access_and_troubleshooting",
+          "day_name": "Day 26",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 23,
+      "endDay": 26,
+      "number": 6,
+      "folder": "06_s3",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "elb",
+      "title": "Elastic Load Balancing",
+      "depth": "Detailed",
+      "goal": "Understand load-balancer routing and use health and request evidence to diagnose failures.",
+      "prerequisites": [
+        "vpc",
+        "ec2"
+      ],
+      "lessons": [
+        {
+          "day": 27,
+          "number": 1,
+          "title": "ALB, NLB, listeners, target groups, and health checks",
+          "exercise": "Choose a load-balancer type and draw the request and health-check paths.",
+          "file": "27_day_alb_nlb_listeners_target_groups_and_health_checks/DOCS.md",
+          "anchor": "day-27",
+          "practical_file": "27_day_alb_nlb_listeners_target_groups_and_health_checks/PRACTICAL.md",
+          "practical_anchor": "day-27",
+          "folder": "27_day_alb_nlb_listeners_target_groups_and_health_checks",
+          "day_name": "Day 27",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 28,
+          "number": 2,
+          "title": "TLS, routing rules, connection behavior, and 4xx/5xx diagnosis",
+          "exercise": "Investigate unhealthy targets and separate client, load-balancer, and application errors.",
+          "file": "28_day_tls_routing_rules_connection_behavior_and_4xx_5xx_diagnosis/DOCS.md",
+          "anchor": "day-28",
+          "practical_file": "28_day_tls_routing_rules_connection_behavior_and_4xx_5xx_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-28",
+          "folder": "28_day_tls_routing_rules_connection_behavior_and_4xx_5xx_diagnosis",
+          "day_name": "Day 28",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 27,
+      "endDay": 28,
+      "number": 7,
+      "folder": "07_elb",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "auto-scaling",
+      "title": "EC2 Auto Scaling",
+      "depth": "Detailed",
+      "goal": "Scale and replace compute using signals, launch definitions, and controlled rollouts.",
+      "prerequisites": [
+        "ec2",
+        "elb"
+      ],
+      "lessons": [
+        {
+          "day": 29,
+          "number": 1,
+          "title": "Launch templates, groups, scaling policies, and capacity",
+          "exercise": "Create a capacity plan that connects workload signals to safe scaling decisions.",
+          "file": "29_day_launch_templates_groups_scaling_policies_and_capacity/DOCS.md",
+          "anchor": "day-29",
+          "practical_file": "29_day_launch_templates_groups_scaling_policies_and_capacity/PRACTICAL.md",
+          "practical_anchor": "day-29",
+          "folder": "29_day_launch_templates_groups_scaling_policies_and_capacity",
+          "day_name": "Day 29",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 30,
+          "number": 2,
+          "title": "Health replacement, lifecycle hooks, instance refresh, and failure testing",
+          "exercise": "Plan a rolling replacement and diagnose why capacity does not become healthy.",
+          "file": "30_day_health_replacement_lifecycle_hooks_instance_refresh_and_failure_testing/DOCS.md",
+          "anchor": "day-30",
+          "practical_file": "30_day_health_replacement_lifecycle_hooks_instance_refresh_and_failure_testing/PRACTICAL.md",
+          "practical_anchor": "day-30",
+          "folder": "30_day_health_replacement_lifecycle_hooks_instance_refresh_and_failure_testing",
+          "day_name": "Day 30",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 29,
+      "endDay": 30,
+      "number": 8,
+      "folder": "08_auto_scaling",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "route53",
+      "title": "Route 53",
+      "depth": "Detailed",
+      "goal": "Understand authoritative DNS, caching, routing policies, and service discovery.",
+      "prerequisites": [
+        "vpc",
+        "elb"
+      ],
+      "lessons": [
+        {
+          "day": 31,
+          "number": 1,
+          "title": "Delegation, hosted zones, records, aliases, and DNS caching",
+          "exercise": "Trace a lookup from a client resolver to authoritative DNS and explain cached answers.",
+          "file": "31_day_delegation_hosted_zones_records_aliases_and_dns_caching/DOCS.md",
+          "anchor": "day-31",
+          "practical_file": "31_day_delegation_hosted_zones_records_aliases_and_dns_caching/PRACTICAL.md",
+          "practical_anchor": "day-31",
+          "folder": "31_day_delegation_hosted_zones_records_aliases_and_dns_caching",
+          "day_name": "Day 31",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 32,
+          "number": 2,
+          "title": "Routing policies, health checks, private DNS, and failover",
+          "exercise": "Design and critique DNS-based failover with realistic client-caching behavior.",
+          "file": "32_day_routing_policies_health_checks_private_dns_and_failover/DOCS.md",
+          "anchor": "day-32",
+          "practical_file": "32_day_routing_policies_health_checks_private_dns_and_failover/PRACTICAL.md",
+          "practical_anchor": "day-32",
+          "folder": "32_day_routing_policies_health_checks_private_dns_and_failover",
+          "day_name": "Day 32",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 31,
+      "endDay": 32,
+      "number": 9,
+      "folder": "09_route53",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "acm",
+      "title": "AWS Certificate Manager",
+      "depth": "Detailed",
+      "goal": "Understand certificate issuance, validation, renewal, and attachment to AWS endpoints.",
+      "prerequisites": [
+        "route53",
+        "elb"
+      ],
+      "lessons": [
+        {
+          "day": 33,
+          "number": 1,
+          "title": "TLS certificate lifecycle, validation, regional scope, and renewal",
+          "exercise": "Draw the browser-to-endpoint trust path and diagnose a validation or certificate mismatch.",
+          "file": "33_day_tls_certificate_lifecycle_validation_regional_scope_and_renewal/DOCS.md",
+          "anchor": "day-33",
+          "practical_file": "33_day_tls_certificate_lifecycle_validation_regional_scope_and_renewal/PRACTICAL.md",
+          "practical_anchor": "day-33",
+          "folder": "33_day_tls_certificate_lifecycle_validation_regional_scope_and_renewal",
+          "day_name": "Day 33",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 33,
+      "endDay": 33,
+      "number": 10,
+      "folder": "10_acm",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "cloudfront",
+      "title": "CloudFront",
+      "depth": "Detailed",
+      "goal": "Reason about edge caching, origin access, cache keys, and content freshness.",
+      "prerequisites": [
+        "s3",
+        "route53",
+        "acm"
+      ],
+      "lessons": [
+        {
+          "day": 34,
+          "number": 1,
+          "title": "Distributions, cache behavior, origins, invalidation, and access",
+          "exercise": "Design static-content delivery and diagnose a stale response or origin access failure.",
+          "file": "34_day_distributions_cache_behavior_origins_invalidation_and_access/DOCS.md",
+          "anchor": "day-34",
+          "practical_file": "34_day_distributions_cache_behavior_origins_invalidation_and_access/PRACTICAL.md",
+          "practical_anchor": "day-34",
+          "folder": "34_day_distributions_cache_behavior_origins_invalidation_and_access",
+          "day_name": "Day 34",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 34,
+      "endDay": 34,
+      "number": 11,
+      "folder": "11_cloudfront",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "efs",
+      "title": "EFS",
+      "depth": "Detailed",
+      "goal": "Understand shared file storage and compare it with block and object storage.",
+      "prerequisites": [
+        "vpc",
+        "ec2",
+        "ebs",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 35,
+          "number": 1,
+          "title": "NFS, mount targets, access points, permissions, and performance",
+          "exercise": "Choose storage for shared application files and trace a failed mount or denied file operation.",
+          "file": "35_day_nfs_mount_targets_access_points_permissions_and_performance/DOCS.md",
+          "anchor": "day-35",
+          "practical_file": "35_day_nfs_mount_targets_access_points_permissions_and_performance/PRACTICAL.md",
+          "practical_anchor": "day-35",
+          "folder": "35_day_nfs_mount_targets_access_points_permissions_and_performance",
+          "day_name": "Day 35",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 35,
+      "endDay": 35,
+      "number": 12,
+      "folder": "12_efs",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "rds",
+      "title": "RDS and Aurora",
+      "depth": "Detailed",
+      "goal": "Operate managed relational databases with informed connectivity, availability, and recovery choices.",
+      "prerequisites": [
+        "vpc",
+        "iam",
+        "ebs"
+      ],
+      "lessons": [
+        {
+          "day": 36,
+          "number": 1,
+          "title": "Managed database architecture, endpoints, subnets, and connectivity",
+          "exercise": "Trace an application connection and distinguish network, authentication, and database errors.",
+          "file": "36_day_managed_database_architecture_endpoints_subnets_and_connectivity/DOCS.md",
+          "anchor": "day-36",
+          "practical_file": "36_day_managed_database_architecture_endpoints_subnets_and_connectivity/PRACTICAL.md",
+          "practical_anchor": "day-36",
+          "folder": "36_day_managed_database_architecture_endpoints_subnets_and_connectivity",
+          "day_name": "Day 36",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 37,
+          "number": 2,
+          "title": "High availability, replicas, failover, and connection management",
+          "exercise": "Compare availability and read-scaling designs and plan application behavior during failover.",
+          "file": "37_day_high_availability_replicas_failover_and_connection_management/DOCS.md",
+          "anchor": "day-37",
+          "practical_file": "37_day_high_availability_replicas_failover_and_connection_management/PRACTICAL.md",
+          "practical_anchor": "day-37",
+          "folder": "37_day_high_availability_replicas_failover_and_connection_management",
+          "day_name": "Day 37",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 38,
+          "number": 3,
+          "title": "Backups, recovery, upgrades, performance, and operational diagnosis",
+          "exercise": "Build a restore procedure and investigate latency using connections, locks, I/O, and workload evidence.",
+          "file": "38_day_backups_recovery_upgrades_performance_and_operational_diagnosis/DOCS.md",
+          "anchor": "day-38",
+          "practical_file": "38_day_backups_recovery_upgrades_performance_and_operational_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-38",
+          "folder": "38_day_backups_recovery_upgrades_performance_and_operational_diagnosis",
+          "day_name": "Day 38",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 36,
+      "endDay": 38,
+      "number": 13,
+      "folder": "13_rds",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "dynamodb",
+      "title": "DynamoDB",
+      "depth": "Detailed",
+      "goal": "Understand access-pattern-driven NoSQL design and its operational implications.",
+      "prerequisites": [
+        "iam",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 39,
+          "number": 1,
+          "title": "Keys, access patterns, indexes, partitions, and consistency",
+          "exercise": "Design keys for concrete queries and explain what a query or scan will read.",
+          "file": "39_day_keys_access_patterns_indexes_partitions_and_consistency/DOCS.md",
+          "anchor": "day-39",
+          "practical_file": "39_day_keys_access_patterns_indexes_partitions_and_consistency/PRACTICAL.md",
+          "practical_anchor": "day-39",
+          "folder": "39_day_keys_access_patterns_indexes_partitions_and_consistency",
+          "day_name": "Day 39",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 40,
+          "number": 2,
+          "title": "Capacity, throttling, hot keys, streams, and recovery",
+          "exercise": "Diagnose uneven traffic and compare changes to keys, capacity, or application behavior.",
+          "file": "40_day_capacity_throttling_hot_keys_streams_and_recovery/DOCS.md",
+          "anchor": "day-40",
+          "practical_file": "40_day_capacity_throttling_hot_keys_streams_and_recovery/PRACTICAL.md",
+          "practical_anchor": "day-40",
+          "folder": "40_day_capacity_throttling_hot_keys_streams_and_recovery",
+          "day_name": "Day 40",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 39,
+      "endDay": 40,
+      "number": 14,
+      "folder": "14_dynamodb",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "elasticache",
+      "title": "ElastiCache",
+      "depth": "Detailed",
+      "goal": "Reason about application caching, eviction, availability, and database protection.",
+      "prerequisites": [
+        "vpc",
+        "rds"
+      ],
+      "lessons": [
+        {
+          "day": 41,
+          "number": 1,
+          "title": "Cache patterns, TTLs, eviction, failover, and cache failure",
+          "exercise": "Design a cache-aside flow and handle stale data, misses, stampedes, and cache unavailability.",
+          "file": "41_day_cache_patterns_ttls_eviction_failover_and_cache_failure/DOCS.md",
+          "anchor": "day-41",
+          "practical_file": "41_day_cache_patterns_ttls_eviction_failover_and_cache_failure/PRACTICAL.md",
+          "practical_anchor": "day-41",
+          "folder": "41_day_cache_patterns_ttls_eviction_failover_and_cache_failure",
+          "day_name": "Day 41",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 41,
+      "endDay": 41,
+      "number": 15,
+      "folder": "15_elasticache",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "ecr",
+      "title": "ECR",
+      "depth": "Detailed",
+      "goal": "Manage container artifacts and understand secure, reproducible image delivery.",
+      "prerequisites": [
+        "iam",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 42,
+          "number": 1,
+          "title": "Repositories, image digests, authentication, scanning, and retention",
+          "exercise": "Trace an image push and pull, distinguish tags from digests, and design retention.",
+          "file": "42_day_repositories_image_digests_authentication_scanning_and_retention/DOCS.md",
+          "anchor": "day-42",
+          "practical_file": "42_day_repositories_image_digests_authentication_scanning_and_retention/PRACTICAL.md",
+          "practical_anchor": "day-42",
+          "folder": "42_day_repositories_image_digests_authentication_scanning_and_retention",
+          "day_name": "Day 42",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 42,
+      "endDay": 42,
+      "number": 16,
+      "folder": "16_ecr",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "ecs",
+      "title": "ECS and Fargate",
+      "depth": "Detailed",
+      "goal": "Understand AWS-native container scheduling and compare its operational model with EKS.",
+      "prerequisites": [
+        "ecr",
+        "vpc",
+        "elb"
+      ],
+      "lessons": [
+        {
+          "day": 43,
+          "number": 1,
+          "title": "Clusters, task definitions, services, launch options, and IAM roles",
+          "exercise": "Draw the lifecycle of a container task and distinguish execution and application permissions.",
+          "file": "43_day_clusters_task_definitions_services_launch_options_and_iam_roles/DOCS.md",
+          "anchor": "day-43",
+          "practical_file": "43_day_clusters_task_definitions_services_launch_options_and_iam_roles/PRACTICAL.md",
+          "practical_anchor": "day-43",
+          "folder": "43_day_clusters_task_definitions_services_launch_options_and_iam_roles",
+          "day_name": "Day 43",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 44,
+          "number": 2,
+          "title": "Networking, deployment, scaling, logging, and failed-task diagnosis",
+          "exercise": "Investigate a task that cannot pull an image, start, or pass load-balancer health checks.",
+          "file": "44_day_networking_deployment_scaling_logging_and_failed_task_diagnosis/DOCS.md",
+          "anchor": "day-44",
+          "practical_file": "44_day_networking_deployment_scaling_logging_and_failed_task_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-44",
+          "folder": "44_day_networking_deployment_scaling_logging_and_failed_task_diagnosis",
+          "day_name": "Day 44",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 43,
+      "endDay": 44,
+      "number": 17,
+      "folder": "17_ecs",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "eks",
+      "title": "EKS",
+      "depth": "Detailed",
+      "goal": "Operate Kubernetes on AWS with an understanding of identity, networking, storage, and responsibility.",
+      "prerequisites": [
+        "ecr",
+        "vpc",
+        "elb",
+        "ebs",
+        "iam"
+      ],
+      "lessons": [
+        {
+          "day": 45,
+          "number": 1,
+          "title": "EKS architecture, Kubernetes prerequisites, and operational responsibility",
+          "exercise": "Map API server, nodes, pods, controllers, and AWS integrations; review Kubernetes gaps first.",
+          "file": "45_day_eks_architecture_kubernetes_prerequisites_and_operational_responsibility/DOCS.md",
+          "anchor": "day-45",
+          "practical_file": "45_day_eks_architecture_kubernetes_prerequisites_and_operational_responsibility/PRACTICAL.md",
+          "practical_anchor": "day-45",
+          "folder": "45_day_eks_architecture_kubernetes_prerequisites_and_operational_responsibility",
+          "day_name": "Day 45",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 46,
+          "number": 2,
+          "title": "Cluster access and workload access to AWS",
+          "exercise": "Separate Kubernetes API authorization from pod access to AWS services and design both paths.",
+          "file": "46_day_cluster_access_and_workload_access_to_aws/DOCS.md",
+          "anchor": "day-46",
+          "practical_file": "46_day_cluster_access_and_workload_access_to_aws/PRACTICAL.md",
+          "practical_anchor": "day-46",
+          "folder": "46_day_cluster_access_and_workload_access_to_aws",
+          "day_name": "Day 46",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 47,
+          "number": 3,
+          "title": "VPC CNI, pod addresses, DNS, Services, and ingress",
+          "exercise": "Trace traffic into and out of a pod and diagnose DNS, address exhaustion, and routing issues.",
+          "file": "47_day_vpc_cni_pod_addresses_dns_services_and_ingress/DOCS.md",
+          "anchor": "day-47",
+          "practical_file": "47_day_vpc_cni_pod_addresses_dns_services_and_ingress/PRACTICAL.md",
+          "practical_anchor": "day-47",
+          "folder": "47_day_vpc_cni_pod_addresses_dns_services_and_ingress",
+          "day_name": "Day 47",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 48,
+          "number": 4,
+          "title": "Nodes, scheduling, autoscaling, storage, and disruption",
+          "exercise": "Diagnose a pending pod and design capacity, persistent storage, and voluntary-disruption behavior.",
+          "file": "48_day_nodes_scheduling_autoscaling_storage_and_disruption/DOCS.md",
+          "anchor": "day-48",
+          "practical_file": "48_day_nodes_scheduling_autoscaling_storage_and_disruption/PRACTICAL.md",
+          "practical_anchor": "day-48",
+          "folder": "48_day_nodes_scheduling_autoscaling_storage_and_disruption",
+          "day_name": "Day 48",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 49,
+          "number": 5,
+          "title": "Add-ons, upgrades, observability, and a cluster incident exercise",
+          "exercise": "Plan an upgrade and work through a failure spanning Kubernetes and AWS infrastructure.",
+          "file": "49_day_add_ons_upgrades_observability_and_a_cluster_incident_exercise/DOCS.md",
+          "anchor": "day-49",
+          "practical_file": "49_day_add_ons_upgrades_observability_and_a_cluster_incident_exercise/PRACTICAL.md",
+          "practical_anchor": "day-49",
+          "folder": "49_day_add_ons_upgrades_observability_and_a_cluster_incident_exercise",
+          "day_name": "Day 49",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 45,
+      "endDay": 49,
+      "number": 18,
+      "folder": "18_eks",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "lambda",
+      "title": "Lambda",
+      "depth": "Detailed",
+      "goal": "Understand event-driven compute, concurrency, retry behavior, and runtime operations.",
+      "prerequisites": [
+        "iam",
+        "vpc",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 50,
+          "number": 1,
+          "title": "Invocation models, execution environments, concurrency, and IAM",
+          "exercise": "Trace an invocation and explain permissions, startup behavior, and concurrency pressure.",
+          "file": "50_day_invocation_models_execution_environments_concurrency_and_iam/DOCS.md",
+          "anchor": "day-50",
+          "practical_file": "50_day_invocation_models_execution_environments_concurrency_and_iam/PRACTICAL.md",
+          "practical_anchor": "day-50",
+          "folder": "50_day_invocation_models_execution_environments_concurrency_and_iam",
+          "day_name": "Day 50",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 51,
+          "number": 2,
+          "title": "Retries, idempotency, destinations, networking, and diagnosis",
+          "exercise": "Design duplicate-safe processing and investigate errors, timeouts, and downstream overload.",
+          "file": "51_day_retries_idempotency_destinations_networking_and_diagnosis/DOCS.md",
+          "anchor": "day-51",
+          "practical_file": "51_day_retries_idempotency_destinations_networking_and_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-51",
+          "folder": "51_day_retries_idempotency_destinations_networking_and_diagnosis",
+          "day_name": "Day 51",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 50,
+      "endDay": 51,
+      "number": 19,
+      "folder": "19_lambda",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "api-gateway",
+      "title": "API Gateway",
+      "depth": "Detailed",
+      "goal": "Understand managed API endpoints and the boundaries between gateway and backend behavior.",
+      "prerequisites": [
+        "lambda",
+        "acm"
+      ],
+      "lessons": [
+        {
+          "day": 52,
+          "number": 1,
+          "title": "API types, integrations, authentication, throttling, and access logs",
+          "exercise": "Trace a request through authorization and integration and diagnose an API failure.",
+          "file": "52_day_api_types_integrations_authentication_throttling_and_access_logs/DOCS.md",
+          "anchor": "day-52",
+          "practical_file": "52_day_api_types_integrations_authentication_throttling_and_access_logs/PRACTICAL.md",
+          "practical_anchor": "day-52",
+          "folder": "52_day_api_types_integrations_authentication_throttling_and_access_logs",
+          "day_name": "Day 52",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 52,
+      "endDay": 52,
+      "number": 20,
+      "folder": "20_api_gateway",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "sqs",
+      "title": "SQS",
+      "depth": "Detailed",
+      "goal": "Reason about durable queues, delivery semantics, retries, and consumer capacity.",
+      "prerequisites": [
+        "iam",
+        "lambda"
+      ],
+      "lessons": [
+        {
+          "day": 53,
+          "number": 1,
+          "title": "Queue types, visibility, acknowledgments, dead-letter queues, and idempotency",
+          "exercise": "Design a resilient worker and diagnose a growing backlog or repeatedly processed message.",
+          "file": "53_day_queue_types_visibility_acknowledgments_dead_letter_queues_and_idempotency/DOCS.md",
+          "anchor": "day-53",
+          "practical_file": "53_day_queue_types_visibility_acknowledgments_dead_letter_queues_and_idempotency/PRACTICAL.md",
+          "practical_anchor": "day-53",
+          "folder": "53_day_queue_types_visibility_acknowledgments_dead_letter_queues_and_idempotency",
+          "day_name": "Day 53",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 53,
+      "endDay": 53,
+      "number": 21,
+      "folder": "21_sqs",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "sns",
+      "title": "SNS",
+      "depth": "Detailed",
+      "goal": "Understand publish-subscribe delivery and fan-out designs.",
+      "prerequisites": [
+        "sqs"
+      ],
+      "lessons": [
+        {
+          "day": 54,
+          "number": 1,
+          "title": "Topics, subscriptions, filtering, delivery, and fan-out",
+          "exercise": "Design delivery to multiple consumers and distinguish topic delivery from consumer processing.",
+          "file": "54_day_topics_subscriptions_filtering_delivery_and_fan_out/DOCS.md",
+          "anchor": "day-54",
+          "practical_file": "54_day_topics_subscriptions_filtering_delivery_and_fan_out/PRACTICAL.md",
+          "practical_anchor": "day-54",
+          "folder": "54_day_topics_subscriptions_filtering_delivery_and_fan_out",
+          "day_name": "Day 54",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 54,
+      "endDay": 54,
+      "number": 22,
+      "folder": "22_sns",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "eventbridge",
+      "title": "EventBridge",
+      "depth": "Detailed",
+      "goal": "Understand event routing and scheduled automation with failure-aware consumers.",
+      "prerequisites": [
+        "lambda",
+        "sqs",
+        "sns"
+      ],
+      "lessons": [
+        {
+          "day": 55,
+          "number": 1,
+          "title": "Event buses, rules, patterns, targets, schedules, and failure handling",
+          "exercise": "Trace an event from producer to target and design observable handling for failed delivery.",
+          "file": "55_day_event_buses_rules_patterns_targets_schedules_and_failure_handling/DOCS.md",
+          "anchor": "day-55",
+          "practical_file": "55_day_event_buses_rules_patterns_targets_schedules_and_failure_handling/PRACTICAL.md",
+          "practical_anchor": "day-55",
+          "folder": "55_day_event_buses_rules_patterns_targets_schedules_and_failure_handling",
+          "day_name": "Day 55",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 55,
+      "endDay": 55,
+      "number": 23,
+      "folder": "23_eventbridge",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "terraform",
+      "title": "Terraform on AWS",
+      "depth": "Detailed",
+      "goal": "Build repeatable AWS infrastructure and manage state, changes, drift, and recovery.",
+      "prerequisites": [
+        "iam",
+        "vpc",
+        "ec2",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 56,
+          "number": 1,
+          "title": "Providers, resources, dependencies, plans, and state",
+          "exercise": "Explain how configuration, provider APIs, and state interact during a change.",
+          "file": "56_day_providers_resources_dependencies_plans_and_state/DOCS.md",
+          "anchor": "day-56",
+          "practical_file": "56_day_providers_resources_dependencies_plans_and_state/PRACTICAL.md",
+          "practical_anchor": "day-56",
+          "folder": "56_day_providers_resources_dependencies_plans_and_state",
+          "day_name": "Day 56",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 57,
+          "number": 2,
+          "title": "Remote state, locking, sensitive values, and environment separation",
+          "exercise": "Design a state layout with controlled access and concurrency.",
+          "file": "57_day_remote_state_locking_sensitive_values_and_environment_separation/DOCS.md",
+          "anchor": "day-57",
+          "practical_file": "57_day_remote_state_locking_sensitive_values_and_environment_separation/PRACTICAL.md",
+          "practical_anchor": "day-57",
+          "folder": "57_day_remote_state_locking_sensitive_values_and_environment_separation",
+          "day_name": "Day 57",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 58,
+          "number": 3,
+          "title": "Modules, composition, imports, drift, and lifecycle decisions",
+          "exercise": "Build a small reusable network-and-service module and reconcile an externally changed resource.",
+          "file": "58_day_modules_composition_imports_drift_and_lifecycle_decisions/DOCS.md",
+          "anchor": "day-58",
+          "practical_file": "58_day_modules_composition_imports_drift_and_lifecycle_decisions/PRACTICAL.md",
+          "practical_anchor": "day-58",
+          "folder": "58_day_modules_composition_imports_drift_and_lifecycle_decisions",
+          "day_name": "Day 58",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 59,
+          "number": 4,
+          "title": "Infrastructure change review, recovery, and practical integration",
+          "exercise": "Produce a reviewable plan, diagnose a failed change, and document cleanup and recovery.",
+          "file": "59_day_infrastructure_change_review_recovery_and_practical_integration/DOCS.md",
+          "anchor": "day-59",
+          "practical_file": "59_day_infrastructure_change_review_recovery_and_practical_integration/PRACTICAL.md",
+          "practical_anchor": "day-59",
+          "folder": "59_day_infrastructure_change_review_recovery_and_practical_integration",
+          "day_name": "Day 59",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 56,
+      "endDay": 59,
+      "number": 24,
+      "folder": "24_terraform",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "cloudformation",
+      "title": "CloudFormation",
+      "depth": "Detailed",
+      "goal": "Understand AWS-native declarative provisioning and its operational lifecycle.",
+      "prerequisites": [
+        "terraform"
+      ],
+      "lessons": [
+        {
+          "day": 60,
+          "number": 1,
+          "title": "Templates, stacks, change sets, drift, rollback, and CDK context",
+          "exercise": "Compare deployment workflows and diagnose a failed stack update using events and dependencies.",
+          "file": "60_day_templates_stacks_change_sets_drift_rollback_and_cdk_context/DOCS.md",
+          "anchor": "day-60",
+          "practical_file": "60_day_templates_stacks_change_sets_drift_rollback_and_cdk_context/PRACTICAL.md",
+          "practical_anchor": "day-60",
+          "folder": "60_day_templates_stacks_change_sets_drift_rollback_and_cdk_context",
+          "day_name": "Day 60",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 60,
+      "endDay": 60,
+      "number": 25,
+      "folder": "25_cloudformation",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "ci-cd",
+      "title": "CI/CD on AWS",
+      "depth": "Detailed",
+      "goal": "Build a secure path from a source change to a verified, reversible deployment.",
+      "prerequisites": [
+        "iam",
+        "ecr",
+        "terraform",
+        "ecs",
+        "eks"
+      ],
+      "lessons": [
+        {
+          "day": 61,
+          "number": 1,
+          "title": "Build pipelines, artifacts, environment roles, and AWS integrations",
+          "exercise": "Map an existing Jenkins or GitHub Actions pipeline to short-lived AWS access and immutable artifacts.",
+          "file": "61_day_build_pipelines_artifacts_environment_roles_and_aws_integrations/DOCS.md",
+          "anchor": "day-61",
+          "practical_file": "61_day_build_pipelines_artifacts_environment_roles_and_aws_integrations/PRACTICAL.md",
+          "practical_anchor": "day-61",
+          "folder": "61_day_build_pipelines_artifacts_environment_roles_and_aws_integrations",
+          "day_name": "Day 61",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 62,
+          "number": 2,
+          "title": "Rolling, blue-green, canary, health gates, and database compatibility",
+          "exercise": "Select a deployment strategy and define what evidence permits promotion or triggers rollback.",
+          "file": "62_day_rolling_blue_green_canary_health_gates_and_database_compatibility/DOCS.md",
+          "anchor": "day-62",
+          "practical_file": "62_day_rolling_blue_green_canary_health_gates_and_database_compatibility/PRACTICAL.md",
+          "practical_anchor": "day-62",
+          "folder": "62_day_rolling_blue_green_canary_health_gates_and_database_compatibility",
+          "day_name": "Day 62",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 63,
+          "number": 3,
+          "title": "Pipeline implementation, rollback, and failure diagnosis",
+          "exercise": "Build or design a pipeline that can recover from a bad artifact, denied permission, or unhealthy release.",
+          "file": "63_day_pipeline_implementation_rollback_and_failure_diagnosis/DOCS.md",
+          "anchor": "day-63",
+          "practical_file": "63_day_pipeline_implementation_rollback_and_failure_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-63",
+          "folder": "63_day_pipeline_implementation_rollback_and_failure_diagnosis",
+          "day_name": "Day 63",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 61,
+      "endDay": 63,
+      "number": 26,
+      "folder": "26_ci_cd",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "cloudwatch",
+      "title": "CloudWatch and application observability",
+      "depth": "Detailed",
+      "goal": "Use metrics, logs, traces, and alarms to answer operational questions.",
+      "prerequisites": [
+        "ec2",
+        "elb",
+        "rds",
+        "lambda"
+      ],
+      "lessons": [
+        {
+          "day": 64,
+          "number": 1,
+          "title": "Metrics, dimensions, statistics, percentiles, and alarms",
+          "exercise": "Choose indicators for availability, latency, saturation, and errors and define useful alarm behavior.",
+          "file": "64_day_metrics_dimensions_statistics_percentiles_and_alarms/DOCS.md",
+          "anchor": "day-64",
+          "practical_file": "64_day_metrics_dimensions_statistics_percentiles_and_alarms/PRACTICAL.md",
+          "practical_anchor": "day-64",
+          "folder": "64_day_metrics_dimensions_statistics_percentiles_and_alarms",
+          "day_name": "Day 64",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 65,
+          "number": 2,
+          "title": "Logs, queries, retention, correlation, and collection",
+          "exercise": "Investigate a request across application and infrastructure logs with a stated hypothesis.",
+          "file": "65_day_logs_queries_retention_correlation_and_collection/DOCS.md",
+          "anchor": "day-65",
+          "practical_file": "65_day_logs_queries_retention_correlation_and_collection/PRACTICAL.md",
+          "practical_anchor": "day-65",
+          "folder": "65_day_logs_queries_retention_correlation_and_collection",
+          "day_name": "Day 65",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 66,
+          "number": 3,
+          "title": "Dashboards, SLO thinking, tracing, and incident investigation",
+          "exercise": "Create an operational view and investigate a simulated latency or availability regression.",
+          "file": "66_day_dashboards_slo_thinking_tracing_and_incident_investigation/DOCS.md",
+          "anchor": "day-66",
+          "practical_file": "66_day_dashboards_slo_thinking_tracing_and_incident_investigation/PRACTICAL.md",
+          "practical_anchor": "day-66",
+          "folder": "66_day_dashboards_slo_thinking_tracing_and_incident_investigation",
+          "day_name": "Day 66",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 64,
+      "endDay": 66,
+      "number": 27,
+      "folder": "27_cloudwatch",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "cloudtrail",
+      "title": "CloudTrail",
+      "depth": "Detailed",
+      "goal": "Investigate AWS API activity and distinguish audit evidence from application telemetry.",
+      "prerequisites": [
+        "iam",
+        "s3"
+      ],
+      "lessons": [
+        {
+          "day": 67,
+          "number": 1,
+          "title": "Events, trails, coverage, identity attribution, and change investigation",
+          "exercise": "Reconstruct a configuration change and identify what evidence is or is not being collected.",
+          "file": "67_day_events_trails_coverage_identity_attribution_and_change_investigation/DOCS.md",
+          "anchor": "day-67",
+          "practical_file": "67_day_events_trails_coverage_identity_attribution_and_change_investigation/PRACTICAL.md",
+          "practical_anchor": "day-67",
+          "folder": "67_day_events_trails_coverage_identity_attribution_and_change_investigation",
+          "day_name": "Day 67",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 67,
+      "endDay": 67,
+      "number": 28,
+      "folder": "28_cloudtrail",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "aws-config",
+      "title": "AWS Config",
+      "depth": "Detailed",
+      "goal": "Understand resource configuration history, evaluation, and drift-related investigations.",
+      "prerequisites": [
+        "cloudtrail"
+      ],
+      "lessons": [
+        {
+          "day": 68,
+          "number": 1,
+          "title": "Recording, configuration timelines, rules, and remediation design",
+          "exercise": "Correlate a resource change with a compliance finding and design controlled remediation.",
+          "file": "68_day_recording_configuration_timelines_rules_and_remediation_design/DOCS.md",
+          "anchor": "day-68",
+          "practical_file": "68_day_recording_configuration_timelines_rules_and_remediation_design/PRACTICAL.md",
+          "practical_anchor": "day-68",
+          "folder": "68_day_recording_configuration_timelines_rules_and_remediation_design",
+          "day_name": "Day 68",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 68,
+      "endDay": 68,
+      "number": 29,
+      "folder": "29_aws_config",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "kms",
+      "title": "KMS",
+      "depth": "Detailed",
+      "goal": "Understand encryption key use, authorization, auditability, and recovery consequences.",
+      "prerequisites": [
+        "iam",
+        "s3",
+        "ebs"
+      ],
+      "lessons": [
+        {
+          "day": 69,
+          "number": 1,
+          "title": "Symmetric keys, envelope encryption, and service integrations",
+          "exercise": "Draw the relationship between data, data keys, key-encryption keys, and service requests.",
+          "file": "69_day_symmetric_keys_envelope_encryption_and_service_integrations/DOCS.md",
+          "anchor": "day-69",
+          "practical_file": "69_day_symmetric_keys_envelope_encryption_and_service_integrations/PRACTICAL.md",
+          "practical_anchor": "day-69",
+          "folder": "69_day_symmetric_keys_envelope_encryption_and_service_integrations",
+          "day_name": "Day 69",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 70,
+          "number": 2,
+          "title": "Key policies, IAM, grants, rotation, and denied-decryption diagnosis",
+          "exercise": "Work through access scenarios and explain the consequences of disabling or deleting a key.",
+          "file": "70_day_key_policies_iam_grants_rotation_and_denied_decryption_diagnosis/DOCS.md",
+          "anchor": "day-70",
+          "practical_file": "70_day_key_policies_iam_grants_rotation_and_denied_decryption_diagnosis/PRACTICAL.md",
+          "practical_anchor": "day-70",
+          "folder": "70_day_key_policies_iam_grants_rotation_and_denied_decryption_diagnosis",
+          "day_name": "Day 70",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 69,
+      "endDay": 70,
+      "number": 30,
+      "folder": "30_kms",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "secrets-manager",
+      "title": "Secrets Manager and Parameter Store",
+      "depth": "Detailed",
+      "goal": "Deliver configuration and secrets with clear access, rotation, and application behavior.",
+      "prerequisites": [
+        "kms",
+        "iam",
+        "rds"
+      ],
+      "lessons": [
+        {
+          "day": 71,
+          "number": 1,
+          "title": "Secret storage, retrieval, caching, rotation, and configuration",
+          "exercise": "Design secret delivery and diagnose access denial, stale credentials, and failed rotation.",
+          "file": "71_day_secret_storage_retrieval_caching_rotation_and_configuration/DOCS.md",
+          "anchor": "day-71",
+          "practical_file": "71_day_secret_storage_retrieval_caching_rotation_and_configuration/PRACTICAL.md",
+          "practical_anchor": "day-71",
+          "folder": "71_day_secret_storage_retrieval_caching_rotation_and_configuration",
+          "day_name": "Day 71",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 71,
+      "endDay": 71,
+      "number": 31,
+      "folder": "31_secrets_manager",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "systems-manager",
+      "title": "Systems Manager",
+      "depth": "Detailed",
+      "goal": "Operate compute through managed access, inventory, commands, and maintenance workflows.",
+      "prerequisites": [
+        "ec2",
+        "iam",
+        "vpc"
+      ],
+      "lessons": [
+        {
+          "day": 72,
+          "number": 1,
+          "title": "Session Manager, managed nodes, Run Command, and maintenance",
+          "exercise": "Trace managed-node connectivity and design auditable access and an operational runbook.",
+          "file": "72_day_session_manager_managed_nodes_run_command_and_maintenance/DOCS.md",
+          "anchor": "day-72",
+          "practical_file": "72_day_session_manager_managed_nodes_run_command_and_maintenance/PRACTICAL.md",
+          "practical_anchor": "day-72",
+          "folder": "72_day_session_manager_managed_nodes_run_command_and_maintenance",
+          "day_name": "Day 72",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 72,
+      "endDay": 72,
+      "number": 32,
+      "folder": "32_systems_manager",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "organizations",
+      "title": "Organizations and multi-account governance",
+      "depth": "Detailed",
+      "goal": "Use account boundaries and organization controls to separate responsibilities and reduce blast radius.",
+      "prerequisites": [
+        "iam",
+        "cloudtrail",
+        "aws-config"
+      ],
+      "lessons": [
+        {
+          "day": 73,
+          "number": 1,
+          "title": "Organizations, organizational units, accounts, and SCPs",
+          "exercise": "Design dev, production, security, and logging account boundaries and evaluate example SCP effects.",
+          "file": "73_day_organizations_organizational_units_accounts_and_scps/DOCS.md",
+          "anchor": "day-73",
+          "practical_file": "73_day_organizations_organizational_units_accounts_and_scps/PRACTICAL.md",
+          "practical_anchor": "day-73",
+          "folder": "73_day_organizations_organizational_units_accounts_and_scps",
+          "day_name": "Day 73",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 74,
+          "number": 2,
+          "title": "Identity Center, delegated administration, and landing-zone patterns",
+          "exercise": "Map human access and centralized operations across a small organization.",
+          "file": "74_day_identity_center_delegated_administration_and_landing_zone_patterns/DOCS.md",
+          "anchor": "day-74",
+          "practical_file": "74_day_identity_center_delegated_administration_and_landing_zone_patterns/PRACTICAL.md",
+          "practical_anchor": "day-74",
+          "folder": "74_day_identity_center_delegated_administration_and_landing_zone_patterns",
+          "day_name": "Day 74",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 73,
+      "endDay": 74,
+      "number": 33,
+      "folder": "33_organizations",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "security-services",
+      "title": "AWS security operations",
+      "depth": "Detailed",
+      "goal": "Connect threat findings and preventive controls to concrete remediation decisions.",
+      "prerequisites": [
+        "organizations",
+        "cloudtrail",
+        "kms"
+      ],
+      "lessons": [
+        {
+          "day": 75,
+          "number": 1,
+          "title": "GuardDuty, Inspector, and Security Hub in an investigation",
+          "exercise": "Triage example findings, identify evidence, and choose containment and remediation actions.",
+          "file": "75_day_guardduty_inspector_and_security_hub_in_an_investigation/DOCS.md",
+          "anchor": "day-75",
+          "practical_file": "75_day_guardduty_inspector_and_security_hub_in_an_investigation/PRACTICAL.md",
+          "practical_anchor": "day-75",
+          "folder": "75_day_guardduty_inspector_and_security_hub_in_an_investigation",
+          "day_name": "Day 75",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 76,
+          "number": 2,
+          "title": "WAF, Shield, exposure review, and practical security response",
+          "exercise": "Trace abusive traffic and design application and edge controls with observable outcomes.",
+          "file": "76_day_waf_shield_exposure_review_and_practical_security_response/DOCS.md",
+          "anchor": "day-76",
+          "practical_file": "76_day_waf_shield_exposure_review_and_practical_security_response/PRACTICAL.md",
+          "practical_anchor": "day-76",
+          "folder": "76_day_waf_shield_exposure_review_and_practical_security_response",
+          "day_name": "Day 76",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 75,
+      "endDay": 76,
+      "number": 34,
+      "folder": "34_security_services",
+      "creation_policy": "on_topic_start",
+      "priority": "Supporting",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "backup-disaster-recovery",
+      "title": "Backups and disaster recovery",
+      "depth": "Detailed",
+      "goal": "Turn business recovery requirements into tested architecture and restore procedures.",
+      "prerequisites": [
+        "s3",
+        "rds",
+        "ebs",
+        "route53",
+        "kms"
+      ],
+      "lessons": [
+        {
+          "day": 77,
+          "number": 1,
+          "title": "RPO, RTO, backup policy, retention, and failure scenarios",
+          "exercise": "Translate example business needs into measurable recovery requirements.",
+          "file": "77_day_rpo_rto_backup_policy_retention_and_failure_scenarios/DOCS.md",
+          "anchor": "day-77",
+          "practical_file": "77_day_rpo_rto_backup_policy_retention_and_failure_scenarios/PRACTICAL.md",
+          "practical_anchor": "day-77",
+          "folder": "77_day_rpo_rto_backup_policy_retention_and_failure_scenarios",
+          "day_name": "Day 77",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 78,
+          "number": 2,
+          "title": "Recovery patterns, cross-account and cross-Region dependencies",
+          "exercise": "Compare recovery designs and inventory identity, key, artifact, data, and DNS dependencies.",
+          "file": "78_day_recovery_patterns_cross_account_and_cross_region_dependencies/DOCS.md",
+          "anchor": "day-78",
+          "practical_file": "78_day_recovery_patterns_cross_account_and_cross_region_dependencies/PRACTICAL.md",
+          "practical_anchor": "day-78",
+          "folder": "78_day_recovery_patterns_cross_account_and_cross_region_dependencies",
+          "day_name": "Day 78",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 79,
+          "number": 3,
+          "title": "Restore drills, failover, failback, and recovery evidence",
+          "exercise": "Conduct a tabletop or lab restore and record achieved recovery times and missing dependencies.",
+          "file": "79_day_restore_drills_failover_failback_and_recovery_evidence/DOCS.md",
+          "anchor": "day-79",
+          "practical_file": "79_day_restore_drills_failover_failback_and_recovery_evidence/PRACTICAL.md",
+          "practical_anchor": "day-79",
+          "folder": "79_day_restore_drills_failover_failback_and_recovery_evidence",
+          "day_name": "Day 79",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 77,
+      "endDay": 79,
+      "number": 35,
+      "folder": "35_backup_disaster_recovery",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "cost-optimization",
+      "title": "Cost visibility and optimization",
+      "depth": "Detailed",
+      "goal": "Explain cost by workload and optimize without hiding reliability or security tradeoffs.",
+      "prerequisites": [
+        "ec2",
+        "vpc",
+        "s3",
+        "rds",
+        "cloudwatch"
+      ],
+      "lessons": [
+        {
+          "day": 80,
+          "number": 1,
+          "title": "Cost allocation, usage analysis, commitments, and architecture tradeoffs",
+          "exercise": "Estimate a learning workload, find its main cost drivers, and compare justified changes.",
+          "file": "80_day_cost_allocation_usage_analysis_commitments_and_architecture_tradeoffs/DOCS.md",
+          "anchor": "day-80",
+          "practical_file": "80_day_cost_allocation_usage_analysis_commitments_and_architecture_tradeoffs/PRACTICAL.md",
+          "practical_anchor": "day-80",
+          "folder": "80_day_cost_allocation_usage_analysis_commitments_and_architecture_tradeoffs",
+          "day_name": "Day 80",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 80,
+      "endDay": 80,
+      "number": 36,
+      "folder": "36_cost_optimization",
+      "creation_policy": "on_topic_start",
+      "priority": "Core",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "capstone",
+      "title": "Integrated DevOps capstone",
+      "depth": "Project",
+      "goal": "Build and explain a production-style learning system with reproducible infrastructure and operational evidence.",
+      "prerequisites": [
+        "terraform",
+        "ci-cd",
+        "cloudwatch",
+        "backup-disaster-recovery",
+        "cost-optimization"
+      ],
+      "lessons": [
+        {
+          "day": 81,
+          "number": 1,
+          "title": "Requirements, architecture, threat assumptions, and cost plan",
+          "exercise": "Write requirements, select EC2 or ECS or EKS, and justify the smallest suitable architecture.",
+          "file": "81_day_requirements_architecture_threat_assumptions_and_cost_plan/DOCS.md",
+          "anchor": "day-81",
+          "practical_file": "81_day_requirements_architecture_threat_assumptions_and_cost_plan/PRACTICAL.md",
+          "practical_anchor": "day-81",
+          "folder": "81_day_requirements_architecture_threat_assumptions_and_cost_plan",
+          "day_name": "Day 81",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 82,
+          "number": 2,
+          "title": "Infrastructure, network, identities, and state",
+          "exercise": "Provision or fully specify the network and runtime with reviewed infrastructure code.",
+          "file": "82_day_infrastructure_network_identities_and_state/DOCS.md",
+          "anchor": "day-82",
+          "practical_file": "82_day_infrastructure_network_identities_and_state/PRACTICAL.md",
+          "practical_anchor": "day-82",
+          "folder": "82_day_infrastructure_network_identities_and_state",
+          "day_name": "Day 82",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 83,
+          "number": 3,
+          "title": "Application, artifact, data, and secret delivery",
+          "exercise": "Connect an immutable application artifact to data and secrets with scoped access.",
+          "file": "83_day_application_artifact_data_and_secret_delivery/DOCS.md",
+          "anchor": "day-83",
+          "practical_file": "83_day_application_artifact_data_and_secret_delivery/PRACTICAL.md",
+          "practical_anchor": "day-83",
+          "folder": "83_day_application_artifact_data_and_secret_delivery",
+          "day_name": "Day 83",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 84,
+          "number": 4,
+          "title": "Delivery pipeline, health validation, and rollback",
+          "exercise": "Automate a release and demonstrate a failed release returning to a known-good state.",
+          "file": "84_day_delivery_pipeline_health_validation_and_rollback/DOCS.md",
+          "anchor": "day-84",
+          "practical_file": "84_day_delivery_pipeline_health_validation_and_rollback/PRACTICAL.md",
+          "practical_anchor": "day-84",
+          "folder": "84_day_delivery_pipeline_health_validation_and_rollback",
+          "day_name": "Day 84",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 85,
+          "number": 5,
+          "title": "Observability, alerting, and incident runbooks",
+          "exercise": "Create actionable signals and write a runbook tied to observed failure symptoms.",
+          "file": "85_day_observability_alerting_and_incident_runbooks/DOCS.md",
+          "anchor": "day-85",
+          "practical_file": "85_day_observability_alerting_and_incident_runbooks/PRACTICAL.md",
+          "practical_anchor": "day-85",
+          "folder": "85_day_observability_alerting_and_incident_runbooks",
+          "day_name": "Day 85",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 86,
+          "number": 6,
+          "title": "Controlled failures, backup restore, and recovery evidence",
+          "exercise": "Demonstrate a dependency failure or replacement and a verified data restore.",
+          "file": "86_day_controlled_failures_backup_restore_and_recovery_evidence/DOCS.md",
+          "anchor": "day-86",
+          "practical_file": "86_day_controlled_failures_backup_restore_and_recovery_evidence/PRACTICAL.md",
+          "practical_anchor": "day-86",
+          "folder": "86_day_controlled_failures_backup_restore_and_recovery_evidence",
+          "day_name": "Day 86",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 87,
+          "number": 7,
+          "title": "Security and cost review, cleanup, and architecture walkthrough",
+          "exercise": "Deliver an evidence-based walkthrough, address findings, and remove billed learning resources.",
+          "file": "87_day_security_and_cost_review_cleanup_and_architecture_walkthrough/DOCS.md",
+          "anchor": "day-87",
+          "practical_file": "87_day_security_and_cost_review_cleanup_and_architecture_walkthrough/PRACTICAL.md",
+          "practical_anchor": "day-87",
+          "folder": "87_day_security_and_cost_review_cleanup_and_architecture_walkthrough",
+          "day_name": "Day 87",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 81,
+      "endDay": 87,
+      "number": 37,
+      "folder": "37_capstone",
+      "creation_policy": "on_topic_start",
+      "planned_allocation_flexible": true
+    },
+    {
+      "slug": "review",
+      "title": "Revision and practical assessment",
+      "depth": "Assessment",
+      "goal": "Check retained understanding through explanation, diagnosis, and an end-to-end practical review.",
+      "prerequisites": [
+        "capstone"
+      ],
+      "lessons": [
+        {
+          "day": 88,
+          "number": 1,
+          "title": "Identity, networking, compute, and storage assessment",
+          "exercise": "Solve unseen access and reachability cases and identify weak concepts.",
+          "file": "88_day_identity_networking_compute_and_storage_assessment/DOCS.md",
+          "anchor": "day-88",
+          "practical_file": "88_day_identity_networking_compute_and_storage_assessment/PRACTICAL.md",
+          "practical_anchor": "day-88",
+          "folder": "88_day_identity_networking_compute_and_storage_assessment",
+          "day_name": "Day 88",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 89,
+          "number": 2,
+          "title": "Containers, delivery, observability, security, and recovery assessment",
+          "exercise": "Explain architecture choices and investigate a multi-service failure.",
+          "file": "89_day_containers_delivery_observability_security_and_recovery_assessment/DOCS.md",
+          "anchor": "day-89",
+          "practical_file": "89_day_containers_delivery_observability_security_and_recovery_assessment/PRACTICAL.md",
+          "practical_anchor": "day-89",
+          "folder": "89_day_containers_delivery_observability_security_and_recovery_assessment",
+          "day_name": "Day 89",
+          "creation_policy": "on_lesson_start"
+        },
+        {
+          "day": 90,
+          "number": 3,
+          "title": "Final practical assessment and continued-learning plan",
+          "exercise": "Rebuild or explain the system without a tutorial and record targeted follow-up topics.",
+          "file": "90_day_final_practical_assessment_and_continued_learning_plan/DOCS.md",
+          "anchor": "day-90",
+          "practical_file": "90_day_final_practical_assessment_and_continued_learning_plan/PRACTICAL.md",
+          "practical_anchor": "day-90",
+          "folder": "90_day_final_practical_assessment_and_continued_learning_plan",
+          "day_name": "Day 90",
+          "creation_policy": "on_lesson_start"
+        }
+      ],
+      "startDay": 88,
+      "endDay": 90,
+      "number": 38,
+      "folder": "38_review",
+      "creation_policy": "on_topic_start",
+      "planned_allocation_flexible": true
+    }
+  ],
+  "topic_materialization": "on_topic_start",
+  "topic_files": {
+    "index": "README.md"
+  },
+  "lesson_files": {
+    "documentation": "DOCS.md",
+    "practical": "PRACTICAL.md"
+  },
+  "lesson_materialization": "on_lesson_start",
+  "learning_policy": {
+    "priority": "depth_and_practical_understanding",
+    "planning_horizon_months": 6,
+    "fixed_deadline": false,
+    "fixed_lesson_limit": false,
+    "current_outline_lesson_count": 90,
+    "expand_topics_as_needed": true,
+    "preserve_started_day_numbers_and_paths": true,
+    "unstarted_lesson_slots": "provisional; expand and synchronize future numbering when required",
+    "coverage": "Every selected concept receives detailed teaching and a meaningful exercise; priority does not justify a shallow introduction."
+  }
+}
