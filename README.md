@@ -37,9 +37,12 @@ aws/
     04_day_principals_identities_authentication_and_federation/
       DOCS.md
       PRACTICAL.md
+    05_day_policy_json_and_the_basics_of_policy_evaluation/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 5 and later lessons are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 6 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -51,7 +54,7 @@ No other topic or day folder has been created. Day 5 and later lessons are liste
 
 ## Continue learning
 
-Days 1–4 have been presented. Review [Day 4](02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md) or try the [identity practical](02_iam/04_day_principals_identities_authentication_and_federation/PRACTICAL.md). Say **next** for Day 5 — Policy JSON and the basics of policy evaluation.
+Days 1–5 have been presented. Review [Day 5](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md) or try the [policy evaluation practical](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md). Say **next** for Day 6 — Roles, trust policies, STS, and temporary credentials.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 

@@ -44,6 +44,13 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | OIDC | OpenID Connect, an identity protocol used here for workload federation. |
 | Instance profile | A container for an IAM role associated with an EC2 instance. |
 | IMDS | Instance Metadata Service, which can provide temporary credentials for an attached application role. |
+| Identity-based policy | A permissions policy attached to an IAM user, group or role. |
+| Statement | A policy rule with an effect, a scope and optional conditions. |
+| Implicit deny | Access fails because a required grant is missing, with no applicable explicit deny. |
+| Explicit deny | An applicable Deny statement blocks the request even if another statement allows it. |
+| Condition key | A named request context value such as aws:SecureTransport that a policy can test. |
+
+[Day 5](02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/DOCS.md) applies these terms to S3 releases and rollback.
 
 [Day 4](02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md) connects these concepts in a release workflow.
 
