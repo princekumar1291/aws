@@ -19,9 +19,9 @@
     "planning_horizon_months": 6
   },
   "course_status": "in_progress",
-  "current_lesson_day": 8,
-  "last_presented_lesson_day": 8,
-  "next_lesson_day": 9,
+  "current_lesson_day": 9,
+  "last_presented_lesson_day": 9,
+  "next_lesson_day": 10,
   "prepared_lesson_days": [
     1,
     2,
@@ -30,7 +30,8 @@
     5,
     6,
     7,
-    8
+    8,
+    9
   ],
   "presented_lesson_days": [
     1,
@@ -40,7 +41,8 @@
     5,
     6,
     7,
-    8
+    8,
+    9
   ],
   "practiced_lesson_days": [],
   "understood_lesson_days": [],
@@ -115,6 +117,12 @@
       "day": 8,
       "title": "Cross-account access, OIDC, conditions, and least privilege",
       "detail": "Traced GitHub OIDC subjects, IAM trust conditions, environment-specific uploads and cross-account role assumption. Offline cases verified. Learner practice and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 9,
+      "title": "IAM troubleshooting and an integrated access lab",
+      "detail": "Diagnosed two S3 metadata failures using synthetic CloudTrail events, policy simulation and object state. Tested recovery with unchanged IAM policies. Offline cases verified. Learner practice and understanding remain unconfirmed."
     }
   ],
   "workspace": {
@@ -142,7 +150,8 @@
       "02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation",
       "02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials",
       "02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies",
-      "02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege"
+      "02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege",
+      "02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab"
     ]
   },
   "prepared_material_locations": {
@@ -185,6 +194,11 @@
       "storage": "workspace",
       "documentation": "02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md",
       "practical": "02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md"
+    },
+    "9": {
+      "storage": "workspace",
+      "documentation": "02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/DOCS.md",
+      "practical": "02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/PRACTICAL.md"
     }
   }
 }

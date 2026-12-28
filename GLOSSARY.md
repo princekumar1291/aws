@@ -63,6 +63,13 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | Issuer (iss) | The identity provider that issued a token. |
 | Audience (aud) | The intended recipient of a token. |
 | Subject (sub) | The identity described by a token within the issuer’s scope. |
+| CloudTrail | AWS service that records account activity, including supported API calls. |
+| Management event | A record of a control plane operation, such as assuming an IAM role. |
+| Data event | A record of a resource operation, such as reading an S3 object, when collected. |
+| Request ID | A service-generated identifier used to correlate a request with logs. |
+| IAM Policy Simulator | A tool that evaluates permissions for selected policy inputs without performing the simulated operation. |
+
+[Day 9](02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/DOCS.md) compares policy decisions with S3 responses during a failed release.
 
 [Day 8](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) applies these terms to GitHub Actions federation and production releases.
 

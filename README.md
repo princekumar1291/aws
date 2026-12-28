@@ -49,9 +49,12 @@ aws/
     08_day_cross_account_access_oidc_conditions_and_least_privilege/
       DOCS.md
       PRACTICAL.md
+    09_day_iam_troubleshooting_and_an_integrated_access_lab/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 9 and later lessons are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 10 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -63,7 +66,7 @@ No other topic or day folder has been created. Day 9 and later lessons are liste
 
 ## Continue learning
 
-Days 1–8 have been presented. Review [Day 8](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/DOCS.md) or try the [OIDC practical](02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md). Say **next** for Day 9 — IAM troubleshooting and an integrated access lab.
+Days 1–9 have been presented. Review [Day 9](02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/DOCS.md) or try the [integrated IAM practical](02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/PRACTICAL.md). Say **next** for Day 10 — CIDR, IP addressing, VPCs, and subnets.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 
