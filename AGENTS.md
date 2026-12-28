@@ -57,6 +57,10 @@ A day folder is a learning unit, not necessarily one calendar day. Preserve all 
 
 Saying **next** continues the next manageable learning unit. Do not impose a mandatory assessment or ask for permission to continue. Record unconfirmed understanding and practical work separately and revisit actual gaps. Do not expand the directory tree in advance.
 
+## Match the lesson in chat
+
+Use Day 3 in AWS Foundations as the example for DOCS.md. Save the full lesson taught in chat with comparable depth, order and examples. A reader should be able to learn from the file without opening the conversation. Include the motivating DevOps scenario, numbered sections, diagrams, comparison tables, explained commands and output, worked examples, failure diagnosis, a practical walkthrough, revision questions with answers, key takeaways and the next topic where relevant. Keep the complete runnable lab and learner observations in PRACTICAL.md. Preserve follow-up explanations in the relevant lesson and omit private details and chat housekeeping. Compare DOCS.md with the teaching response before publishing.
+
 ## Teaching quality and practical evidence
 
 Explain why and how, connect mechanisms to production behavior, expand abbreviations, and use precise AWS names. Distinguish documented behavior, recommendations, simplified models, and hypothetical scenarios. Cite official documentation near material claims. Verify changeable prices, limits, features, and service behavior.

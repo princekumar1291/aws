@@ -34,6 +34,8 @@ If expansion changes the future sequence, preserve all started day numbers, dire
 
 ## Format of a normal detailed lesson
 
+Use the [Day 3 lesson](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) as the model for future DOCS.md files. Write the full lesson as taught in chat, including the reasoning, diagrams, examples, explained commands, expected output and troubleshooting. Keep the same teaching sequence and depth so the file works independently. Include a practical walkthrough in the lesson and keep the full procedure in PRACTICAL.md.
+
 1. State the lesson, prerequisites, learning outcomes, and why a DevOps engineer needs it.
 2. Build a precise mental model from first principles.
 3. Explain components, request flow, permissions, network behavior, and state where relevant.
@@ -43,7 +45,7 @@ If expansion changes the future sequence, preserve all started day numbers, dire
 7. Provide a focused lab or a clearly labeled local/tabletop alternative, with expected results and verification.
 8. Explore likely failures: symptom, hypothesis, evidence to inspect, and possible fixes.
 9. Discuss security, reliability, performance, recovery, and cost when they materially affect the decision.
-10. End with a concise reference, five to eight understanding questions, and useful official documentation.
+10. Close with key takeaways, revision questions from fundamentals to production scenarios, an answer guide and a preview of the next topic. Link official documentation near the relevant explanations.
 
 This structure is a guide, not a quota for unrelated detail. A conceptual first lesson can use a diagramming exercise instead of provisioning resources. A large topic may need more than one exchange before advancing.
 
