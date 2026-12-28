@@ -50,6 +50,21 @@ Keep unknowns explicit. For example, do not claim that the application in AZ B c
 
 **Expected reasoning:** component survival and end-to-end success are different questions. Redundant application copies do not automatically provide independent data or identity dependencies.
 
+### Test each failure scenario
+
+Trace a single order after the simulated failure. Record the first missing requirement. If the path survives, use Part C to check whether the remaining instances can handle peak demand.
+
+```mermaid
+flowchart TD
+    Fault["Remove the failed component or AZ"] --> Route{"Can traffic reach a healthy app?"}
+    Route -->|No| Path["Investigate routing and application availability"]
+    Route -->|Yes| Data{"Can the app access the required data?"}
+    Data -->|No| Shared["Identify the failed dependency or permission"]
+    Data -->|Yes| Correct{"Can the app complete a correct order?"}
+    Correct -->|No| Code["Inspect release and data integrity"]
+    Correct -->|Yes| Load["Calculate surviving capacity in Part C"]
+```
+
 ### Part C: calculate surviving capacity locally
 
 Assume peak traffic is 800 requests per second. The capacity figures below are hypothetical sustained capacities, not AWS instance benchmarks.

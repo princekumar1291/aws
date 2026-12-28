@@ -61,6 +61,10 @@ Saying **next** continues the next manageable learning unit. Do not impose a man
 
 Use Day 3 in AWS Foundations as the example for DOCS.md. Save the full lesson taught in chat with comparable depth, order and examples. A reader should be able to learn from the file without opening the conversation. Include the motivating DevOps scenario, numbered sections, diagrams, comparison tables, explained commands and output, worked examples, failure diagnosis, a practical walkthrough, revision questions with answers, key takeaways and the next topic where relevant. Keep the complete runnable lab and learner observations in PRACTICAL.md. Preserve follow-up explanations in the relevant lesson and omit private details and chat housekeeping. Compare DOCS.md with the teaching response before publishing.
 
+## Diagrams for study
+
+Use GitHub-compatible fenced `mermaid` blocks in lesson docs, practicals and indexes wherever they help the learner trace a request, understand resource placement, follow a state change or diagnose a failure. Prefer sequence diagrams for ordered exchanges, flowcharts for decisions and subgraphs for boundaries. Keep labels short, explain what to look for in the nearby text and verify the diagrams render before publishing. Keep commands, configuration, directory trees, calculations and terminal output in their original copyable formats.
+
 ## Teaching quality and practical evidence
 
 Explain why and how, connect mechanisms to production behavior, expand abbreviations, and use precise AWS names. Distinguish documented behavior, recommendations, simplified models, and hypothetical scenarios. Cite official documentation near material claims. Verify changeable prices, limits, features, and service behavior.

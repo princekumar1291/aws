@@ -83,18 +83,16 @@ Distinguish the fault you intend to tolerate from the number of copies you deplo
 
 ### The hierarchy is a view of your resources
 
-```text
-Production account
-|
-+-- Regional resources in ap-south-1
-|   |
-|   +-- One VPC
-|       +-- Subnet A in AZ A --> application instance A
-|       +-- Subnet B in AZ B --> application instance B
-|
-+-- Regional resources in ap-south-2, if separately provisioned
-|
-+-- Account IAM identities, which are not one separate set per Region
+```mermaid
+flowchart TD
+    Acct["Production account"] --> IAM["Account IAM identities"]
+    Acct --> Mumbai["ap-south-1"]
+    Acct -.-> Other["ap-south-2 if provisioned"]
+    Mumbai --> VPC["Regional VPC"]
+    VPC --> A["Subnet A in AZ A"]
+    VPC --> B["Subnet B in AZ B"]
+    A --> AppA["Application instance A"]
+    B --> AppB["Application instance B"]
 ```
 
 This is a logical resource-placement diagram. Your account does not own the physical Region, and different accounts use the same underlying AWS geographic infrastructure.
@@ -130,13 +128,20 @@ Current AWS documentation describes account-specific name mappings for accounts 
 
 Consider this intentionally incomplete architecture:
 
-```text
-                     Regional load balancer
-                         /           \
-                    App A             App B
-                    AZ A              AZ B
-                       \              /
-                        Database in AZ A
+```mermaid
+flowchart TD
+    LB["Regional load balancer"]
+    subgraph A["Availability Zone A"]
+        AppA["App A"]
+        DB[("Single-AZ database")]
+    end
+    subgraph B["Availability Zone B"]
+        AppB["App B"]
+    end
+    LB --> AppA
+    LB --> AppB
+    AppA -->|Orders| DB
+    AppB -->|Orders| DB
 ```
 
 The application tier has two AZ placements. The database remains a shared zonal dependency in this example.
@@ -211,12 +216,17 @@ Multi-AZ, multi-Region, and multi-account designs target different failure dimen
 
 Before declaring a resource deleted, establish:
 
-```text
-Caller identity and account
-        -> requested Region
-        -> expected resource ID and type
-        -> permission and inspection scope
-        -> observed API result
+```mermaid
+flowchart TD
+    Caller{"Expected caller and account?"}
+    Caller -->|No| Identity["Check profile and role"]
+    Caller -->|Yes| Region{"Expected Region?"}
+    Region -->|No| Target["Check deployment Region"]
+    Region -->|Yes| ID["Confirm resource type and ID"]
+    ID --> Result{"What did the API return?"}
+    Result -->|Denied| Access["Inspect permissions"]
+    Result -->|Empty| Scope["Check filters, scope and deployment history"]
+    Result -->|Found| Observe["Verify the resource state"]
 ```
 
 An empty regional listing does not prove the resource never existed anywhere. Equally, a correct account does not prove the Region or resource filter is correct.

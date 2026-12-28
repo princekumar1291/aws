@@ -166,6 +166,22 @@ These commands remove the one file and the now-empty exercise directory. If rmdi
 
 **Expected cleanup:** the exercise server is stopped and its temporary directory is removed. The learning documents remain.
 
+### Interpret the health check
+
+Follow the branch for each of your three observations. Compare the HTTP status with the exit status that a pipeline would see.
+
+```mermaid
+flowchart TD
+    Probe["GET /health on localhost"] --> Response{"Did the server respond?"}
+    Response -->|No| Offline["Connection failed<br/>Check the process and port"]
+    Response -->|Yes| Status{"HTTP status in this lab?"}
+    Status -->|404| Missing["File missing"]
+    Missing --> Normal["Default curl exits 0"]
+    Missing --> Fail["With --fail curl exits 22"]
+    Status -->|200| File["Static file served"]
+    File --> Scope["Database and order flow still untested"]
+```
+
 ### Troubleshooting the exercise
 
 | Symptom | Check |

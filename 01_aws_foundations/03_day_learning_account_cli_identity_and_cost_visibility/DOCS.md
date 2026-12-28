@@ -32,14 +32,13 @@ You switch GitHub to your personal account, clone your learning repository and o
 
 ## 2. One laptop, several independent identities
 
-```text
-Terminal on your Mac
-├── GitHub CLI     → GitHub session       → personal repository
-├── AWS CLI        → credential provider  → a company AWS role
-├── Terraform      → provider settings    → a different assumed role
-└── kubectl        → kubeconfig context   → production cluster
-
-Browser tab        → console session      → personal sandbox
+```mermaid
+flowchart LR
+    Git["GitHub CLI"] -->|GitHub session| Repo["Personal repository"]
+    CLI["AWS CLI"] -->|Credential provider| Work["Company AWS role"]
+    TF["Terraform"] -->|Provider settings| Role["Deployment role"]
+    K["kubectl"] -->|Kubeconfig context| Cluster["Production cluster"]
+    Tab["Browser tab"] -->|Console session| Lab["Personal sandbox"]
 ```
 
 Each tool decides how to obtain credentials. Tools can share a source when configured to do so. For example, a Kubernetes authentication plugin might call the AWS CLI. A GitHub profile switch alone gives no reason to expect any of those other sessions to change.
@@ -67,19 +66,18 @@ Suppose development and production use separate virtual private clouds (VPCs). N
 
 ### 3.2 What changes with separate accounts?
 
-```text
-AWS organization
-└── Organization root
-    ├── Management account
-    ├── Security OU
-    │   ├── Security account
-    │   └── Log archive account
-    ├── Workloads OU
-    │   ├── Development account   222222222222
-    │   ├── Staging account       333333333333
-    │   └── Production account    444444444444
-    └── Sandbox OU
-        └── Training account      111111111111
+```mermaid
+flowchart TD
+    Root["AWS organization root"] --> Mgmt["Management account"]
+    Root --> Sec["Security OU"]
+    Root --> Apps["Workloads OU"]
+    Root --> Lab["Sandbox OU"]
+    Sec --> Audit["Security account"]
+    Sec --> Logs["Log archive account"]
+    Apps --> Dev["Development<br/>222222222222"]
+    Apps --> Stage["Staging<br/>333333333333"]
+    Apps --> Prod["Production<br/>444444444444"]
+    Lab --> Learn["Training<br/>111111111111"]
 ```
 
 An **organizational unit (OU)** groups accounts for governance. The organization root is the top-level container in the hierarchy. The root *user* discussed next is a sign-in identity for an account. Those two meanings of root are easy to confuse. See [AWS Organizations terminology](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html).
@@ -153,22 +151,18 @@ aws ec2 describe-instances --profile learning --region ap-south-1
 
 The command requests instance information from Amazon Elastic Compute Cloud (EC2). The CLI translates the command into an API operation. Here is a simplified path for a normal signed request.
 
-```text
-Parse command and options
-          ↓
-Resolve profile, credential provider, Region and endpoint
-          ↓
-Obtain or refresh credentials as needed
-          ↓
-Construct and sign the request
-          ↓
-Send over HTTPS to the service endpoint
-          ↓
-AWS authenticates the request
-          ↓
-AWS evaluates authorization for the action and resources
-          ├── Denied → authorization error
-          └── Allowed → process request → result or service error
+```mermaid
+flowchart TD
+    Input["Parse command and options"] --> Settings["Select profile, provider, Region and endpoint"]
+    Settings --> Credentials["Obtain or refresh credentials"]
+    Credentials --> Sign["Construct and sign the request"]
+    Sign -->|HTTPS| Service["AWS service endpoint"]
+    Service --> Auth{"Authentication successful?"}
+    Auth -->|No| Invalid["Inspect credentials and session expiry"]
+    Auth -->|Yes| Policy{"Action allowed on this target?"}
+    Policy -->|No| Denied["Investigate authorization denial"]
+    Policy -->|Yes| Process["Process request"]
+    Process --> Output["Result or service error"]
 ```
 
 ### 6.1 Locate the failure before changing anything
@@ -234,11 +228,13 @@ Suppose a company has 100 developers, 15 DevOps engineers and ten accounts. Crea
 
 An administrator assigns a user or group a permission set in an account. The permission set describes access and Identity Center provisions a corresponding IAM role. The CLI uses an SSO session to obtain role credentials for the selection. A single login can be associated with multiple profiles. Select the assigned account and role explicitly. [AWS CLI Identity Center setup](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html)
 
-```text
-Engineer → identity provider and MFA → IAM Identity Center
-                                        ├── Development → Developer
-                                        ├── Staging     → DeploymentOperator
-                                        └── Production  → ProductionReadOnly
+```mermaid
+flowchart TD
+    Engineer["Engineer"] --> IdP["Identity provider and MFA"]
+    IdP --> SSO["IAM Identity Center"]
+    SSO --> Dev["Development<br/>Developer"]
+    SSO --> Test["Staging<br/>DeploymentOperator"]
+    SSO --> Prod["Production<br/>ProductionReadOnly"]
 ```
 
 Imagine you choose ProductionReadOnly. Successful authentication establishes who signed in. The account assignment determines which role credentials you can obtain. Permissions in development do not automatically follow you into production.
@@ -285,23 +281,22 @@ The session section locates the sign-in service. The profile chooses an assignme
 
 ### 8.4 From browser sign-in to temporary credentials
 
-```text
-Human approves sign-in with an assigned identity
-              |
-              v
-Profile selects provider and account/role settings
-              |
-              v
-Provider obtains or refreshes temporary credentials
-              |
-              v
-CLI resolves the service endpoint and signs a request
-              |
-              v
-STS GetCallerIdentity returns Account, Arn and UserId
-              |
-              v
-Compare to independently recorded expectations
+```mermaid
+sequenceDiagram
+    participant User as Engineer
+    participant CLI as AWS CLI
+    participant SSO as Identity Center
+    participant STS as AWS STS
+    User->>CLI: Select learning profile
+    CLI->>SSO: Start sign-in
+    User->>SSO: Approve sign-in through browser
+    SSO-->>CLI: Authorized session
+    CLI->>SSO: Request assigned account and role
+    SSO-->>CLI: Temporary role credentials
+    CLI->>STS: Signed GetCallerIdentity request
+    STS-->>CLI: Account, Arn and UserId
+    CLI-->>User: Display effective caller
+    User->>User: Compare with the intended account and role
 ```
 
 ### 8.5 An alternative for an eligible personal console identity
@@ -489,14 +484,15 @@ The first reads a stored setting. The second shows effective settings and their 
 
 ## 14. Where Terraform and CI/CD can change identity
 
-```text
-GitHub Actions job
-        ↓
-Bootstrap role in account A  ← CLI caller check here sees A
-        ↓ AssumeRole
-Deployment role in account B ← verify the provider's effective identity here
-        ↓
-Terraform AWS provider → EC2, VPC or database resources
+```mermaid
+flowchart TD
+    Job["GitHub Actions job"] --> A["Bootstrap role in account A"]
+    A -.-> First["CLI identity check sees A"]
+    A -->|AssumeRole| B["Deployment role in account B"]
+    B --> Provider["Terraform AWS provider"]
+    Provider --> Verify{"Expected role, account B and Region?"}
+    Verify -->|No| Halt["Stop and inspect the provider"]
+    Verify -->|Yes| Resources["Target EC2, VPC or database resources"]
 ```
 
 A pipeline checks STS with a bootstrap role in account A. A deployment provider then assumes a deployment role in B. The first result is accurate about A, yet insufficient for deploying to B. Check the identity at the stage that uses the final credentials. Also check the configured target resource, provider alias and Region. Some resource policies permit cross-account access without switching roles. STS identifies the caller, while a bucket or queue can belong to someone else.
@@ -507,13 +503,15 @@ A pipeline checks STS with a bootstrap role in account A. A deployment provider 
 
 Launching one EC2 instance can start several independent meters. Compute is one. Storage, public addresses, monitoring, snapshots and network traffic can each have their own pricing dimensions. A useful estimate starts by listing what the architecture creates.
 
-```text
-Resource activity → metered usage → pricing rules → adjustments and credits
-                                                           ↓
-                                                      Billing data
-                                               ┌───────────┼───────────┐
-                                               ↓           ↓           ↓
-                                             Bills    Cost Explorer   Budgets
+```mermaid
+flowchart TD
+    Use["Resource activity"] --> Meter["Metered usage"]
+    Meter --> Price["Pricing rules"]
+    Price --> Credits["Adjustments and credits"]
+    Credits --> Data["Billing data"]
+    Data --> Bill["Bills<br/>Estimated charges"]
+    Data --> CE["Cost Explorer<br/>Trends and drivers"]
+    Data --> Budget["Budgets<br/>Threshold alerts"]
 ```
 
 Billing runs independently of the deployment. Resource use is metered, rated according to the pricing model, incorporated into billing data, then evaluated by reporting tools. Notifications come later. A stopped resource can have prior charges arriving in reports and a live resource can exist before any charge appears.

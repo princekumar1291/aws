@@ -58,23 +58,23 @@ The AWS CLI exposes public service APIs through shell commands. A browser consol
 
 A useful conceptual flow is:
 
-```text
-Intention: inspect a particular instance
-        |
-        v
-Client selects configuration, credentials, and target
-        |
-        v
-Service request reaches an AWS endpoint
-        |
-        v
-Authentication, authorization, and request validation
-        |
-        v
-Service response and any resulting resource work
-        |
-        v
-Operator verifies the behavior actually required
+```mermaid
+sequenceDiagram
+    participant Op as Operator
+    participant CLI as AWS CLI
+    participant EC2 as EC2 endpoint
+    Op->>CLI: Inspect a specific instance
+    CLI->>CLI: Select credentials, Region and instance ID
+    CLI->>EC2: Signed DescribeInstances request
+    EC2->>EC2: Check identity, permissions and inputs
+    alt Request succeeds
+        EC2-->>CLI: Instance details
+        CLI-->>Op: Report observed state
+        Op->>Op: Verify the required application behavior
+    else Request fails
+        EC2-->>CLI: Error response
+        CLI-->>Op: Investigate the failed request
+    end
 ```
 
 This diagram groups responsibilities. It does not specify a universal internal processing order or imply that every request passes through one central proxy.
@@ -163,14 +163,17 @@ An EC2 instance can be pending or running, among other states. Running-instance 
 
 For the hypothetical orders deployment, distinguish these claims:
 
-```text
-Request accepted
-    -> instance reaches the required lifecycle state
-    -> operating system starts
-    -> bootstrap installs the intended release
-    -> application process starts
-    -> required dependencies are usable
-    -> a meaningful user operation succeeds
+```mermaid
+flowchart TD
+    API["Launch request accepted"] --> VM["Instance reaches running state"]
+    VM --> OS["Operating system starts"]
+    OS --> Init["Bootstrap installs the intended release"]
+    Init --> App["Application process starts"]
+    App --> Dep{"Required dependencies usable?"}
+    Dep -->|No| Fix["Investigate the failing dependency"]
+    Dep -->|Yes| Order{"Can a user submit an order?"}
+    Order -->|No| Trace["Trace the failed operation"]
+    Order -->|Yes| Ready["Order submission verified"]
 ```
 
 This sequence is a teaching model, not an EC2 status list. Each stage needs evidence appropriate to the requirement.

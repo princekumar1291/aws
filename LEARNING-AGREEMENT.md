@@ -39,7 +39,7 @@ Use the [Day 3 lesson](01_aws_foundations/03_day_learning_account_cli_identity_a
 1. State the lesson, prerequisites, learning outcomes, and why a DevOps engineer needs it.
 2. Build a precise mental model from first principles.
 3. Explain components, request flow, permissions, network behavior, and state where relevant.
-4. Include a small diagram or worked example when it clarifies the mechanism.
+4. Use Mermaid diagrams directly in GitHub Markdown wherever a visual explanation improves the lesson or lab. Show the request flow, architecture, decisions or failure boundaries alongside the relevant explanation. Keep commands and example output easy to copy.
 5. Connect the concept to a realistic deployment or operational scenario.
 6. Walk through configuration or CLI examples and explain each meaningful field or flag.
 7. Provide a focused lab or a clearly labeled local/tabletop alternative, with expected results and verification.

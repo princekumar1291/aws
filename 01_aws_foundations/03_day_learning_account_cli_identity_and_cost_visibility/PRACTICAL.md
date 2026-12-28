@@ -165,6 +165,23 @@ aws sts get-caller-identity \
 
 [GetCallerIdentity response fields](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html)
 
+### Decide whether to continue
+
+Check your observations against the target you wrote down in step 1. Verify the requested Region separately because the caller ARN does not contain it.
+
+```mermaid
+flowchart TD
+    Lookup{"Did the STS request succeed?"}
+    Lookup -->|No| Login["Stop and inspect login or connectivity"]
+    Lookup -->|Yes| Account{"Expected account?"}
+    Account -->|No| Profile["Stop and inspect the profile"]
+    Account -->|Yes| Role{"Expected non-root identity?"}
+    Role -->|No| Review["Stop and check the selected role"]
+    Role -->|Yes| Region{"Intended workload Region?"}
+    Region -->|No| Config["Stop and check Region settings"]
+    Region -->|Yes| Tab["Verify the browser account separately in step 5"]
+```
+
 ### Diagnose before retrying
 
 | Observation | Next safe move |
