@@ -19,18 +19,20 @@
     "planning_horizon_months": 6
   },
   "course_status": "in_progress",
-  "current_lesson_day": 3,
-  "last_presented_lesson_day": 3,
-  "next_lesson_day": 4,
+  "current_lesson_day": 4,
+  "last_presented_lesson_day": 4,
+  "next_lesson_day": 5,
   "prepared_lesson_days": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "presented_lesson_days": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "practiced_lesson_days": [],
   "understood_lesson_days": [],
@@ -75,6 +77,12 @@
       "day": 3,
       "title": "Learning account, CLI identity, and cost visibility",
       "detail": "Covered caller verification, credential sources, billing delays and cleanup. Live account checks are optional. Learner practice and understanding remain unconfirmed."
+    },
+    {
+      "event": "lesson_presented",
+      "day": 4,
+      "title": "Principals, identities, authentication, and federation",
+      "detail": "Traced workforce, CI and EC2 role sessions and a release access failure. Offline exercises provided. Learner practice and understanding remain unconfirmed."
     }
   ],
   "workspace": {
@@ -84,7 +92,8 @@
       "README.md"
     ],
     "created_topic_folders": [
-      "01_aws_foundations"
+      "01_aws_foundations",
+      "02_iam"
     ],
     "topic_index_file": "README.md",
     "day_folder_naming": "NN_day_topic_name; prefix is the global course day number",
@@ -96,7 +105,8 @@
     "created_lesson_folders": [
       "01_aws_foundations/01_day_aws_as_an_api_driven_platform",
       "01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries",
-      "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility"
+      "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility",
+      "02_iam/04_day_principals_identities_authentication_and_federation"
     ]
   },
   "prepared_material_locations": {
@@ -114,6 +124,11 @@
       "storage": "workspace",
       "documentation": "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md#day-3",
       "practical": "01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md#day-3"
+    },
+    "4": {
+      "storage": "workspace",
+      "documentation": "02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md",
+      "practical": "02_iam/04_day_principals_identities_authentication_and_federation/PRACTICAL.md#day-4"
     }
   }
 }

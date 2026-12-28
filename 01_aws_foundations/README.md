@@ -10,7 +10,7 @@
 | Current outlined units | Day 1–Day 3; expand when a concept needs more depth |
 | Pace | Depth first; a lesson can take several sessions |
 | Lessons presented | Days 1–3 |
-| Next lesson | Day 4 — Principals, identities, authentication, and federation (IAM) |
+| Next lesson | [Day 4 — Principals, identities, authentication, and federation](../02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md) |
 | Practical completion | Awaiting learner results |
 
 [Course roadmap](../ROADMAP.md) · [Learning progress](../PROGRESS.md)

@@ -37,6 +37,15 @@ This is a starting vocabulary, not a replacement for the detailed lessons. Defin
 | Role session | Temporary identity obtained when a role is assumed. |
 | MFA | Multi-factor authentication, which requires distinct kinds of evidence at sign-in. |
 | Cost budget | A spending target evaluated against selected cost data. Email alerts alone do not cap usage. |
+| IAM | AWS Identity and Access Management, for managing identities and access to AWS resources. |
+| IAM user group | A collection of IAM users used to assign permissions. The group cannot make requests. |
+| Federation | Access based on identity evidence from a trusted provider. |
+| Permission set | An IAM Identity Center access configuration used to provision roles in assigned accounts. |
+| OIDC | OpenID Connect, an identity protocol used here for workload federation. |
+| Instance profile | A container for an IAM role associated with an EC2 instance. |
+| IMDS | Instance Metadata Service, which can provide temporary credentials for an attached application role. |
+
+[Day 4](02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md) connects these concepts in a release workflow.
 
 Foundational definitions are introduced with official references in [Day 1](01_aws_foundations/01_day_aws_as_an_api_driven_platform/DOCS.md#day-1), [Day 2](01_aws_foundations/02_day_accounts_regions_availability_zones_and_failure_boundaries/DOCS.md#day-2) and [Day 3](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md#day-3). Terms used in later modules receive service-specific treatment there.
 

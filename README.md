@@ -6,7 +6,8 @@ The current outline contains 90 lessons and can expand with smaller explanations
 
 ## Start here
 
-- [Current topic: AWS foundations](01_aws_foundations/README.md)
+- [AWS foundations](01_aws_foundations/README.md)
+- [Current topic — IAM and STS](02_iam/README.md)
 - [Course roadmap](ROADMAP.md)
 - [Learning progress](PROGRESS.md)
 - [Learning agreement](LEARNING-AGREEMENT.md)
@@ -31,9 +32,14 @@ aws/
     03_day_learning_account_cli_identity_and_cost_visibility/
       DOCS.md
       PRACTICAL.md
+  02_iam/
+    README.md
+    04_day_principals_identities_authentication_and_federation/
+      DOCS.md
+      PRACTICAL.md
 ```
 
-No other topic or day folder has been created. Day 4 and later topics are listed in the plan and will be created when requested.
+No other topic or day folder has been created. Day 5 and later lessons are listed in the plan and will be created when requested.
 
 ## What each document contains
 
@@ -45,7 +51,7 @@ No other topic or day folder has been created. Day 4 and later topics are listed
 
 ## Continue learning
 
-Days 1–3 have been presented. Review [Day 3](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md) or try the [identity and cost practical](01_aws_foundations/03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md). Say **next** to begin IAM with Day 4 — Principals, identities, authentication, and federation.
+Days 1–4 have been presented. Review [Day 4](02_iam/04_day_principals_identities_authentication_and_federation/DOCS.md) or try the [identity practical](02_iam/04_day_principals_identities_authentication_and_federation/PRACTICAL.md). Say **next** for Day 5 — Policy JSON and the basics of policy evaluation.
 
 Questions and requests for examples stay on the current lesson. Practical completion and demonstrated understanding are tracked separately from presentation.
 
