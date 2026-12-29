@@ -11,9 +11,11 @@
 
 ## Day 4
 
-**Time** — Allow 30–45 minutes. Steps 1–5 need only Python 3 and a terminal. Step 6 is optional and needs AWS CLI v2 with an existing trusted learning profile. Skip live work if you only have company credentials.
+Use an approved learning account. Check your account in the AWS Management Console, then open **IAM → Policy simulator → Custom**. Use the JSON editor inside the simulator. Keep other drafts and boundaries out of the test unless a step explicitly calls for them. Choose the service and action, enter the complete resource ARN, run the simulation and expand the result to read its explanation.
 
-**Scope and cost** — The local examples create no files and make no network calls. The optional command only asks STS to identify your caller. Do not create a bucket, role, EC2 instance, GitHub workflow or access key. All names and assignments below are fictional.
+These are fictional resources. The simulator evaluates permissions without executing the operation. Do not create or attach a policy, role or bucket. If you cannot access the simulator, use the decision tables as a walkthrough and leave the UI checks pending. [AWS simulator instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html)
+
+The optional CLI check in step 6 is independent. Skip it if you have only a browser.
 
 ## 1. Draw the release from memory
 
@@ -53,92 +55,42 @@ Write down the result of these four requests against the version 42 key.
 
 For each failure, indicate whether the requested action, object pattern or both are mismatched. A successful upload says nothing about a later download by another identity.
 
-## 3. Run the offline model
+## 3. Test the three callers in the AWS console
 
-Paste this whole block into zsh or bash. The quoted heredoc sends the Python program to the interpreter without shell expansion. The final PY must start in column one.
+Start with the runtime. Paste this complete identity policy in **Custom** mode.
 
-```bash
-python3 - <<'PY'
-from fnmatch import fnmatchcase
-
-rules = {
-    "devops-engg": ("s3:GetObject", "releases/*"),
-    "ArtifactPublisher": ("s3:PutObject", "releases/*"),
-    "OrdersRuntime": ("s3:GetObject", "releases/v41/*"),
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::orders-production-deployments/releases/v41/*"
+  }]
 }
+```
 
-requests = [
-    ("devops-engg", "s3:GetObject"),
-    ("ArtifactPublisher", "s3:PutObject"),
-    ("OrdersRuntime", "s3:GetObject"),
-    ("OrdersRuntime", "s3:PutObject"),
+1. Choose **S3** and add **GetObject** and **PutObject**. For both actions enter `arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip`. Avoid the default all-resources selection.
+2. Run the simulation. Both actions should show implicit deny. The read targets a different release and the write has no matching action grant.
+3. Replace the draft with the engineer’s rule. Change the resource suffix from `releases/v41/*` to `releases/*`. Leave the action unchanged. Run again. Only the read should be allowed.
+4. Replace the action with `s3:PutObject` for the publisher. Retest the same ARN. Only the write should now be allowed.
+
+Each draft represents a different role. Combining them would accidentally model a single role with all three sets of permissions.
+
+## 4. Fix the runtime and protect rollback
+
+Restore the original runtime draft. Replace its resource with `arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip`. Repeat the v42 tests. The download should now pass while the upload stays denied. Change only the requested key to v41. The old version is no longer readable.
+
+For a rollback-safe grant, replace the single resource string with this array.
+
+```json
+[
+  "arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip",
+  "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
 ]
-
-key = "releases/v42/orders-service.zip"
-
-for role, action in requests:
-    allowed_action, pattern = rules[role]
-    match = action == allowed_action and fnmatchcase(key, pattern)
-    print(role, action, "MATCH" if match else "NO MATCH")
-PY
 ```
 
-The dictionary gives each role one allowed action and one pattern. The loop tests both requirements. Python’s `fnmatchcase` matches a string against the example case-sensitive pattern. This code does not interpret AWS policies or sign requests.
-
-Expected output
-
-```text
-devops-engg s3:GetObject MATCH
-ArtifactPublisher s3:PutObject MATCH
-OrdersRuntime s3:GetObject NO MATCH
-OrdersRuntime s3:PutObject NO MATCH
-```
-
-The third request has the correct action but misses the allowed version. The fourth fails both tests. The next step isolates the action mismatch.
-
-## 4. Fix one thing and test again
-
-In the previous block, replace only the OrdersRuntime rule with this line and run the block again.
-
-```python
-    "OrdersRuntime": ("s3:GetObject", "releases/v42/orders-service.zip"),
-```
-
-Expected output
-
-```text
-devops-engg s3:GetObject MATCH
-ArtifactPublisher s3:PutObject MATCH
-OrdersRuntime s3:GetObject MATCH
-OrdersRuntime s3:PutObject NO MATCH
-```
-
-Only the runtime download changed. That is your positive check. The runtime upload is still rejected even though the key now matches. That is your negative check.
-
-### Challenge — protect rollback
-
-Change only the key to `releases/v41/orders-service.zip` and run the narrow version 42 model again. The runtime download fails. Why does this matter if deployment rolls back?
-
-Run this separate check to compare a two-version release window with an unrestricted release prefix.
-
-```bash
-python3 - <<'PY'
-allowed = {"releases/v41/orders-service.zip", "releases/v42/orders-service.zip"}
-for version in (41, 42, 43):
-    key = f"releases/v{version}/orders-service.zip"
-    print(key, "MATCH" if key in allowed else "NO MATCH")
-PY
-```
-
-Expected output
-
-```text
-releases/v41/orders-service.zip MATCH
-releases/v42/orders-service.zip MATCH
-releases/v43/orders-service.zip NO MATCH
-```
-
-For this last check only the resource dimension changes. The intended action remains GetObject. A broad `releases/*` pattern would match version 43 too. If rollback matters, decide explicitly which older releases to retain and when to remove their access.
+Test **GetObject** separately for v41, v42 and v43. Expect allow, allow, implicit deny. Repeat **PutObject** on v42 and confirm implicit deny. This checks the permission design. It gives no evidence about whether any of those files exist.
 
 ## 5. Diagnose three incidents without changing permissions
 
@@ -198,12 +150,11 @@ This verifies one CLI invocation. It cannot tell you which AWS identity a remote
 
 | Symptom | What to check |
 |---|---|
-| Python not found | Use the manual table in step 2. Leave execution unconfirmed. |
-| Shell continues prompting | Check the closing PY and quotation marks. Cancel with Ctrl+C if needed. |
-| All runtime checks unexpectedly pass | Verify the action comparison still uses `and` with the key comparison. |
-| AWS profile missing or expired | Review the approved profile and renew through its normal sign-in method. Stay offline if unavailable. |
+| Every runtime request passes | Remove extra policy drafts and confirm the resource is an object ARN. |
+| All requests fail | Confirm the selected service, action and exact case of the object key. |
+| Profile unavailable | Skip the optional CLI check. Your browser session has its own credentials. |
 
-No resources or credentials were created by the local model. There are no files to delete. Close the terminal when finished and follow your existing session sign-out procedure if you used a live profile. Do not clear unrelated sessions.
+Discard the simulator drafts and sign out of the sandbox. No S3 requests or role changes are needed.
 
 ## 8. Learner observations
 

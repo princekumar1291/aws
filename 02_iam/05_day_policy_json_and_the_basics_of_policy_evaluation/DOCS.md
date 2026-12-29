@@ -32,7 +32,7 @@ If the deployment requirement is “read the current release and retain one roll
 | Review a deployment | Preserve rollback access and catch unintended permissions. |
 | Troubleshoot S3 | Explain why a download can succeed while listing fails. |
 
-**Prerequisites** — Day 4’s distinction between a role and a role session. The practical uses Python 3 and runs offline without AWS credentials or charges.
+**Prerequisites** — Day 4’s distinction between a role and a role session. Use IAM Policy Simulator in an authorized sandbox or follow the decision tables.
 
 ## 2. Start with the request
 
@@ -159,7 +159,7 @@ Keep the same caller, action and object. Model a request where `aws:SecureTransp
 
 The first statement still allows the read. The second now matches as well. An applicable explicit deny overrides the allow.
 
-**Final decision — Explicit deny.** Moving the allow to the bottom of the document changes nothing. Test this case offline. There is no reason to send a real request over insecure transport.
+**Final decision — Explicit deny.** Moving the allow to the bottom of the document changes nothing. Set this condition in the simulator. There is no reason to send a real request over insecure transport.
 
 [AWS global condition keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-securetransport) · [Condition operators](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html)
 
@@ -266,17 +266,17 @@ Now another policy grants the same read without a condition. In our model, that 
 
 ---
 
-## 8. Practical — test the policy offline
+## 8. Practical — test the policy in the console
 
-Open the [Day 5 practical](https://github.com/princekumar1291/aws/blob/main/02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md). The Python exercise reads the JSON directly from this lesson so that you can test the same policy you just studied.
+Open the [Day 5 practical](https://github.com/princekumar1291/aws/blob/main/02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation/PRACTICAL.md). Use **IAM → Policy simulator → Custom** to test the two-statement policy.
 
-1. Predict the six decisions in section 5 before running the program.
+1. Predict the six decisions in section 5 before running the simulation.
 2. Run the baseline and compare the matching statement IDs with your predictions.
 3. Reverse the statements. Every decision should stay the same.
 4. Add a second allow for v43. Its secure read should succeed and its insecure read should still fail.
 5. Split the overly broad statement from section 7. Confirm that the runtime can read the release and write the report while the opposite operations remain unavailable.
 
-The exercise implements a small subset of IAM semantics. It does not contact AWS. A local pass cannot establish what a deployed role can do.
+The simulator evaluates the supplied inputs without touching the objects. Check actual role and resource controls separately.
 
 ## 9. How to investigate a real AccessDenied
 

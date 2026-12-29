@@ -5,21 +5,21 @@
 ## What we will learn through this practical
 
 - Catch wrong-account, wrong-role and wrong-Region mistakes before a deployment.
-- Select a personal AWS CLI profile without changing the default profile.
-- Read a real caller identity only if a suitable learning account is available.
+- Optionally select a personal AWS CLI profile without changing the default profile.
+- Check the account menu and Region before opening billing.
 - Trace cost estimates, draft an alert and define cleanup evidence without launching anything.
 
 ## Day 3
 
-**Time guide** — 25 minutes offline and 20–40 minutes for optional account checks. Take longer if needed. The offline path requires Python 3 and a terminal. The optional live path uses AWS CLI v2, a trusted personal or authorized sandbox session and a browser. No infrastructure creation, paid API queries or destructive operations are required. Login writes local configuration or cached session data. The optional budget step changes account settings only if you choose to save it.
+**Time guide** — Allow 30–45 minutes. Use a browser and an approved learning account. Steps 3–4 are optional CLI comparisons. For a console-only lab, go from step 2 to step 5. You will review billing and cancel a budget draft before saving. Do not enable any additional services.
 
 Keep raw output private. This repository is public. Do not paste real account numbers, ARNs, usernames, organization details, cost screenshots, credentials or cache files into it. Use the observation template at the end.
 
 ## 1. Write an independent target card
 
-Fill this out privately before viewing command output. Use the example column for the offline path.
+Fill this out privately before opening the account menu. Use the example column for the paper comparison.
 
-| Item | Offline example | Live source |
+| Item | Practice example | Live source |
 |---|---|---|
 | Owner and account | Personal lab, 111111111111 | Verified personal account details or sandbox assignment |
 | Intended identity | TrainingReadOnly role | Independently assigned role or approved non-root identity |
@@ -28,84 +28,36 @@ Fill this out privately before viewing command output. Use the example column fo
 | Cost plan | Simulate $5 monthly, review at $2.50 | Actual plan, monitored inbox and personally acceptable amount |
 | Stop condition | Any mismatch or missing evidence | Same rule for live practice |
 
-If you lack an account, use steps 1, 2, 6 and 7 with the supplied examples. Mark the live checks as unperformed. If you own a standalone account, verify root MFA, recovery access and a separate daily identity. Avoid root credentials for the CLI. If you have only a work profile, stay offline.
+If you lack an account, use steps 1, 2, 6 and 7 with the supplied examples. Mark the live checks as unperformed. If you own a standalone account, verify root MFA, recovery access and a separate daily identity. Avoid root credentials for the CLI. If you have only a work profile, use the sample cases.
 
-## 2. Run a local failure exercise
+## 2. Check the browser session and challenge your assumptions
 
-Predict which of the following should pass. Run this entire block in zsh or bash. It uses fictional data, makes no network calls, reads no configuration and creates no files.
+1. Open **AWS Management Console** in your sandbox. Expand the account menu in the top right. Compare the account number and displayed identity with your target card. Keep the raw values private.
+2. Open **EC2 → Instances** and inspect the Region selector. Compare its code with your planned Region. A global service page can hide this distinction.
+3. If a value differs or is unavailable, stop the live check. Use the examples below to decide which evidence you would need. Only resume in a verified sandbox session.
 
-```bash
-python3 - <<'PY'
-from decimal import Decimal as D
+| Practice case | Decision |
+|---|---|
+| Expected account, TrainingReadOnly, Mumbai | Continue with permitted checks |
+| Account 222222222222 instead of 111111111111 | Stop and confirm the account assignment |
+| TrainingReadOnlyAdmin instead of TrainingReadOnly | Stop and verify the exact assigned identity |
+| Correct identity, us-east-1 instead of ap-south-1 | Select the intended Region and confirm it again |
+| No account evidence | Leave the check pending |
 
-expected_account = "111111111111"
-expected_role = "TrainingReadOnly"
-expected_region = "ap-south-1"
+The displayed console identity covers the browser session. A terminal may use a different role. The optional steps below demonstrate how to check that distinction.
 
-def check(account, arn, region):
-    if account != expected_account:
-        return "STOP account"
-    prefix = f"arn:aws:sts::{expected_account}:assumed-role/{expected_role}/"
-    session = arn[len(prefix):]
-    if not arn.startswith(prefix) or not session or "/" in session:
-        return "STOP identity"
-    if region != expected_region:
-        return "STOP region"
-    return "MATCH"
+**Cost worksheet.** Use invented rates of $0.12 per compute hour and $0.02 per storage hour. Two compute hours cost $0.24 and 24 storage hours cost $0.48. The total is $0.72. Of the storage cost, 22 × $0.02 = $0.44 accrued after compute stopped.
 
-good = "arn:aws:sts::111111111111:assumed-role/TrainingReadOnly/demo"
-cases = [
-    ("intended", expected_account, good, expected_region, "MATCH"),
-    ("other account", "222222222222", good.replace("111111111111", "222222222222"), expected_region, "STOP account"),
-    ("lookalike role", expected_account, good.replace("ReadOnly", "ReadOnlyAdmin"), expected_region, "STOP identity"),
-    ("other region", expected_account, good, "us-east-1", "STOP region"),
-    ("missing evidence", "", "", "", "STOP account"),
-]
-for label, account, arn, region, expected in cases:
-    result = check(account, arn, region)
-    print(f"{label:18} {result}")
-    assert result == expected
+## 3. Optional CLI comparison — inspect the CLI first
 
-compute = 2 * D("0.12")
-storage = 24 * D("0.02")
-print("Total USD", compute + storage)
-print("Storage after stop USD", (24 - 2) * D("0.02"))
-PY
-```
-
-Expected output, with spacing simplified
-
-```text
-intended           MATCH
-other account      STOP account
-lookalike role     STOP identity
-other region       STOP region
-missing evidence   STOP account
-Total USD 0.72
-Storage after stop USD 0.44
-```
-
-The slash after the exact role name prevents a longer name beginning with the same letters from passing. Changing the session suffix from demo to practice should still match. Try changing the intended role in the fixture alone. The first case should now stop and the assertion should fail. Restore it and rerun.
-
-This is a teaching model for one commercial-partition role ARN shape. The Region input comes from the simulated operation, never from STS output. The function compares strings supplied by you. It cannot authenticate credentials, discover a provider's actual Region, validate every AWS identity format or authorize a deployment.
-
-## 3. Optional live path — inspect the local CLI first
-
-Use a trusted terminal, separate from work tooling. The commands below assume macOS with zsh or bash. For installation follow the [official CLI v2 instructions](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Do not install anything if you are staying offline.
+Use a trusted terminal, separate from work tooling. The commands below assume macOS with zsh or bash. For installation follow the [official CLI v2 instructions](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Skip this step for a console-only exercise.
 
 ```bash
 aws --version
 aws configure list-profiles
-python3 - <<'PY'
-import os
-print("AWS variable names only")
-for name in sorted(os.environ):
-    if name.startswith("AWS_"):
-        print(name)
-PY
 ```
 
-The first command should show aws-cli/2.x. The second lists local profile names, which may be empty. The Python block prints names without values. Inspect unexpected credential variables, AWS_PROFILE, AWS_REGION, redirected config paths or custom endpoints privately. A variable's presence alone cannot tell you the final caller. Stop if company settings or unfamiliar credential helpers might be involved. Use an isolated personal environment instead of deleting shared configuration.
+The first command should show AWS CLI v2. The second lists configured profile names. Inspect unexpected credential variables, AWS_PROFILE, AWS_REGION, redirected config paths or custom endpoints privately. A variable's presence alone cannot tell you the final caller. Stop if company settings or unfamiliar credential helpers might be involved. Use an isolated personal environment instead of deleting shared configuration.
 
 For the examples below, use `learning` only if that is your intended profile. Substitute your actual approved personal profile and Region throughout. If the name is already used for something else, choose a fresh name. Do not overwrite an unrelated profile.
 
@@ -135,7 +87,7 @@ aws login --profile learning
 
 Select the intended Region when prompted. Confirm the correct account and identity in the browser before granting access. Cancel any unexpected profile replacement. If the command is unavailable or denied, inspect the version and approved sign-in options. Stay offline if access is unavailable. Do not grant yourself administrator access as a shortcut. [Console login prerequisites](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)
 
-## 4. Compare configuration with live evidence
+## 4. Optional CLI comparison — compare configuration with live evidence
 
 Once you trust the profile and its credential source, inspect it locally. The second command may resolve temporary credentials. Keep its output private.
 
@@ -234,7 +186,7 @@ No real infrastructure was created in this exercise. Do not delete pre-existing 
 
 Record sanitized results only. Leave live items as unperformed when practicing offline.
 
-- Path taken and result of the five offline cases —
+- Path taken and results of the five practice cases —
 - How I established the expected account independently —
 - Caller account and role match, mismatch or unperformed —
 - Why the configured and requested Regions could differ —

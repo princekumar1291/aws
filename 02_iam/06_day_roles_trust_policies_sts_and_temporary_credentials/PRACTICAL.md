@@ -9,7 +9,9 @@
 - Change one variable at a time and identify the first failing operation.
 - Test the duration limit and distinguish credential expiration from successful renewal.
 
-**Requirements** — Python 3.8 or newer and bash or zsh. Allow 30–45 minutes. These exercises read the accompanying Markdown and use fictional events in memory. There are no AWS API calls, costs, credentials, installs or persistent changes. You can complete every step offline.
+Use an approved learning account. Check your account in the AWS Management Console, then open **IAM → Policy simulator → Custom**. Use the JSON editor inside the simulator. Keep other drafts and boundaries out of the test unless a step explicitly calls for them. Choose the service and action, enter the complete resource ARN, run the simulation and expand the result to read its explanation.
+
+These are fictional resources. The simulator evaluates permissions without executing the operation. Do not create or attach a policy, role or bucket. If you cannot access the simulator, use the decision tables as a walkthrough and leave the UI checks pending. [AWS simulator instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html)
 
 ## Day 6
 
@@ -62,17 +64,14 @@ Answer before proceeding.
 
 **Expected reasoning** — The service principal and application session differ. Changing an S3 permission cannot authorize this STS operation. Verify the effective caller from the same application credential context and verify the exact release download. A shell lookup alone does not test the application.
 
-## 3. Prepare the local exercise
+## 3. Inspect the role and separate the policies
 
-From the root of your AWS repository, enter this lesson folder. Skip the first command if already there.
+1. Open **IAM → Roles** in a sandbox. Select an existing role you may inspect. The lesson names are fictional. If they do not exist, use the policies in [section 5](DOCS.md#5-when-an-explicit-assumerole-call-makes-sense) as your evidence. Do not create roles or change trust to match this example.
+2. In the role summary find **Maximum session duration**. Under **Trust relationships**, identify the principal and action. Under **Permissions**, expand an attached policy and inspect its JSON. Record separately who can assume the role and what the session can do.
+3. For a sandbox EC2 instance, look at **EC2 → Instances → select instance → Security → IAM role** if present. Follow the link and check whether the role trusts the EC2 service. If there is no instance, compare the service trust with the human role trust in the lesson.
+4. Return to **IAM → Policy simulator → Custom**. Paste only the complete identity policy containing `InspectRelease42`. Choose S3 **GetObject** on `arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip`. Run the simulation. Expect allow. Change only v42 to v41 and expect implicit deny.
 
-```bash
-cd 02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials
-python3 --version
-ls DOCS.md PRACTICAL.md
-```
-
-The program below loads JSON examples from the lesson. It accepts only the shapes used here. The principal comparison uses the configured source role ARN as a simplifying input. A real request signed by that role’s session has an STS session ARN. This exercise does not implement IAM principal resolution, policy grammar, signature validation, explicit denies, resource grants or the full policy evaluation process.
+This tests downstream read permission. A trust policy has a principal and belongs on a role. Do not paste it into the identity policy editor. Read [role trust](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_update-role-trust-policy.html) and [session settings](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_update-role-settings.html) without saving changes.
 
 ## 4. Predict the six outcomes
 
@@ -87,147 +86,39 @@ For each row, write whether the target session is issued, whether the original c
 | Wrong object | Read v41 instead |
 | Expired | Attempt the v42 read after 31 minutes with no refresh |
 
-## 5. Run the trace
+## 5. Trace the first failed operation
 
-Paste the entire block into your terminal. The single quotes around PY prevent the shell from expanding the Python code. Nothing is written to the lesson files.
+Open **CloudTrail → Event history** in the Region where an existing sandbox role assumption occurred. Clear the default read-only filter, choose **Event name** and search for `AssumeRole`. Pick an event you are permitted to inspect. Compare the source identity, requested role ARN, timestamp and any error code. A missing event is inconclusive. Do not assume a different role to generate evidence. [CloudTrail console instructions](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html)
 
-```bash
-python3 - <<'PY'
-import json
-import re
-from pathlib import Path
+Use this worked comparison when you have no matching events. The six cases are independent.
 
-raw = Path("DOCS.md").read_text(encoding="utf-8")
-examples = re.findall(r"^```json\n(.*?)\n```", raw, re.M | re.S)
-rules = {}
-for example in examples:
-    doc = json.loads(example)
-    for rule in doc.get("Statement", []):
-        sid = rule["Sid"]
-        assert sid not in rules
-        rules[sid] = rule
+| Change | Target session issued? | First outcome |
+|---|---|---|
+| Baseline | Yes | The v42 read is allowed |
+| Source lacks the grant | No | Source cannot request this target |
+| Target trusts another source | No | Target trust does not admit this caller |
+| Request 7,200 seconds | No | Exceeds the one-hour role chaining limit |
+| Read v41 | Yes | Target role lacks the read grant |
+| Use the original credentials at minute 31 | Yes, earlier | The 30-minute credentials have expired |
 
-source = "arn:aws:iam::222222222222:role/ReleaseOperator"
-target = "arn:aws:iam::111111111111:role/devops-engg"
-runtime = "arn:aws:iam::111111111111:role/OrdersRuntime"
-service = "ec2.amazonaws.com"
-trust = rules["TrustEC2"]
-passing = rules["PassOrdersRuntimeToEC2"]
-assert trust["Principal"]["Service"] == service
-assert trust["Action"] == "sts:AssumeRole" and trust["Effect"] == "Allow"
-assert passing["Action"] == "iam:PassRole" and passing["Effect"] == "Allow"
-assert passing["Resource"] == runtime
-assert passing["Condition"]["StringEquals"]["iam:PassedToService"] == service
-print("EC2 policy references agree")
+A generic STS denial may require reviewing both sides. A successful role assumption does not establish that S3 authorized the later read.
 
-def trace(grant=True, trusted=None, seconds=1800, version=42, minute=10):
-    source_rule = rules["RequestInspectionRole"]
-    trust_rule = rules["TrustReleaseOperator"]
-    permission = rules["InspectRelease42"]
-    if not grant or source_rule["Resource"] != target or (
-        source_rule["Action"], source_rule["Effect"]
-    ) != ("sts:AssumeRole", "Allow"):
-        return "NO_SESSION", "SOURCE_GRANT"
-    if trusted is None:
-        trusted = trust_rule["Principal"]["AWS"]
-    if trusted != source or (
-        trust_rule["Action"], trust_rule["Effect"]
-    ) != ("sts:AssumeRole", "Allow"):
-        return "NO_SESSION", "TARGET_TRUST"
-    role_max = 4 * 3600
-    chain_max = 3600
-    if not 900 <= seconds <= min(role_max, chain_max):
-        return "NO_SESSION", "DURATION"
-    if minute * 60 >= seconds:
-        return "ISSUED", "EXPIRED"
-    obj = f"arn:aws:s3:::orders-production-deployments/releases/v{version}/orders-service.zip"
-    if permission["Resource"] != obj or (
-        permission["Action"], permission["Effect"]
-    ) != ("s3:GetObject", "Allow"):
-        return "ISSUED", "S3_DENIED"
-    return "ISSUED", "READ_OK"
+## 6. Test duration and renewal on a timeline
 
-cases = [
-    ("baseline", {}, ("ISSUED", "READ_OK")),
-    ("no-source", {"grant": False}, ("NO_SESSION", "SOURCE_GRANT")),
-    ("wrong-trust", {"trusted": "arn:aws:iam::222222222222:role/Other"},
-     ("NO_SESSION", "TARGET_TRUST")),
-    ("too-long", {"seconds": 7200}, ("NO_SESSION", "DURATION")),
-    ("wrong-object", {"version": 41}, ("ISSUED", "S3_DENIED")),
-    ("expired", {"minute": 31}, ("ISSUED", "EXPIRED")),
-]
-for label, changes, expected in cases:
-    result = trace(**changes)
-    print(label, *result)
-    assert result == expected, label
-PY
-```
+In the lesson, the configured role maximum is four hours but this is a chained role session. For a new request, 899 seconds is below the minimum, 900 and 3,600 seconds fit, and 3,601 seconds exceeds the chain limit. At minute 16 the original 900-second credentials have expired.
 
-Expected output
+For a 30-minute session issued at minute 0, draw expiration at minute 30. Draw a replacement issued at minute 25 and expiring at minute 55.
 
-```text
-EC2 policy references agree
-baseline ISSUED READ_OK
-no-source NO_SESSION SOURCE_GRANT
-wrong-trust NO_SESSION TARGET_TRUST
-too-long NO_SESSION DURATION
-wrong-object ISSUED S3_DENIED
-expired ISSUED EXPIRED
-```
+| Minute | Original usable? | Latest usable after one refresh? |
+|---|---|---|
+| 20 | Yes | Yes |
+| 29 | Yes | Yes |
+| 31 | No | Yes |
+| 56 | No | No |
 
-### Read the trace
+These are predicted outcomes. The simulator cannot issue, expire or renew credentials. A real refresh depends on the provider and source credentials.
 
-- The first four assertions after the role definitions check that the EC2 trust and pass-role statements refer to the intended service and role.
-- The source statement names the target role. The target trust names the source role. The program uses separate checks so you can distinguish their owners.
-- The timing check uses the smaller of the four-hour configured role maximum and the one-hour chaining limit for this specific CLI example.
-- Once a session has been issued, the model checks the credential age and then the precise object ARN.
-- These result labels are teaching labels. AWS can return the same generic AccessDenied for several different causes. The order of the model’s checks is a debugging aid, not a claim about AWS internal processing order.
-
-## 6. Change the duration and test renewal
-
-Before running this block, predict what happens at minute 31 if a provider obtained a replacement at minute 25. Use a 30-minute lifetime for both credential sets.
-
-```bash
-python3 - <<'PY'
-lifetime = 30
-for minute in (20, 29, 31, 56):
-    static_valid = minute < lifetime
-    issued = 25 if minute >= 25 else 0
-    refreshed_valid = minute < issued + lifetime
-    print(minute, static_valid, refreshed_valid)
-PY
-```
-
-Expected output, with columns for elapsed minutes, original credentials and credentials after one successful refresh
-
-```text
-20 True True
-29 True True
-31 False True
-56 False False
-```
-
-The replacement is valid until minute 55. The last line assumes no further renewal. Minute 25 is an invented refresh time for this simulation. Real refresh timing depends on the credential provider.
-
-**Challenge** — In the step 5 block, add the following lines immediately before the final PY line. Keep the existing six tests.
-
-```python
-for duration in (899, 900, 3600, 3601):
-    print(duration, *trace(seconds=duration))
-```
-
-Expected extra output
-
-```text
-899 NO_SESSION DURATION
-900 ISSUED READ_OK
-3600 ISSUED READ_OK
-3601 NO_SESSION DURATION
-```
-
-These cases use the baseline read at minute 10. A 15-minute session still works at minute 10. Change the read time to minute 16 for the 900-second case and predict its new result.
-
-## 7. Review the CLI profile without running it
+## 7. Optional CLI profile review without running it
 
 Find the INI block in the lesson. Trace the source profile, target role ARN, session name, duration and Region. Write the expected assumed-role ARN on paper. Compare with the fictional caller response in the lesson.
 
@@ -235,14 +126,9 @@ Explain why an existing cached session can let the caller check succeed even if 
 
 ## 8. Troubleshoot and clean up
 
-| Symptom | First check |
-|---|---|
-| FileNotFoundError | Verify the current directory contains DOCS.md. |
-| KeyError for a statement ID | Confirm you are using the Day 6 lesson and that the JSON examples are intact. |
-| Shell waits for more input | Make sure the closing PY starts in column one. Cancel with Ctrl+C if needed. |
-| Assertion error after changing inputs | Compare the modified case with the original expected values. Restore the original block for a clean baseline. |
+If both reads are allowed, check whether another draft or a broader resource is included. If the expected event is missing, review Region, event name and time range. A web identity exchange uses a different event name from an ordinary role assumption.
 
-The code uses Python’s standard library and retains no credentials or resources. No cleanup is required. Avoid saving real role ARNs, account details, session tokens or logs in the public repository.
+Discard simulated policies and sign out. Keep private identifiers and all credential material out of the repository.
 
 ## 9. Learner observations
 

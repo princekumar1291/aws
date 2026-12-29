@@ -10,18 +10,20 @@
 - Write separate statements for downloading a release and uploading a report.
 - Test the deployment, rollback and negative cases before recommending a change.
 
-**Time** — 35–50 minutes. **Requirements** — Python 3.8 or newer, bash or zsh, and a local copy of the Day 5 folder. This exercise only reads DOCS.md and changes in-memory examples. It makes no AWS requests, creates no resources and incurs no AWS charges.
+Use an approved learning account. Check your account in the AWS Management Console, then open **IAM → Policy simulator → Custom**. Use the JSON editor inside the simulator. Keep other drafts and boundaries out of the test unless a step explicitly calls for them. Choose the service and action, enter the complete resource ARN, run the simulation and expand the result to read its explanation.
+
+These are fictional resources. The simulator evaluates permissions without executing the operation. Do not create or attach a policy, role or bucket. If you cannot access the simulator, use the decision tables as a walkthrough and leave the UI checks pending. [AWS simulator instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html)
 
 ## 1. Establish the test scope
 
 Use the fictional role OrdersRuntime and the bucket orders-production-deployments. Assume one account and an already authenticated role session. Evaluate the identity policies shown in this exercise alone.
 
-The model supports only the concrete forms used below. It compares actions without case sensitivity and S3 keys with case sensitivity. It handles exact resources, a single trailing wildcard, and the specific Bool test used in the lesson. It deliberately omits other policy types, principal evaluation, missing context keys, general IAM wildcard syntax and service-specific behavior. Do not use it to approve deployed access.
+The simulator takes a policy document, action, resource and optional condition values. A policy decision alone never establishes object existence or live access.
 
 ```mermaid
 flowchart TD
     Need["Define intended release access"] --> Predict["Predict each request outcome"]
-    Predict --> Run["Evaluate the lesson JSON locally"]
+    Predict --> Run["Run the draft in IAM Policy simulator"]
     Run --> Compare{"Do the decisions match the requirement?"}
     Compare -->|No| Inspect["Inspect matching statement IDs"]
     Inspect --> Edit["Narrow the relevant statement"]
@@ -29,19 +31,9 @@ flowchart TD
     Compare -->|Yes| Negative["Verify rollback and forbidden operations"]
 ```
 
-Open a terminal at the root of the AWS learning repository. Move into the lesson directory once.
-
-```bash
-cd 02_iam/05_day_policy_json_and_the_basics_of_policy_evaluation
-python3 --version
-ls DOCS.md PRACTICAL.md
-```
-
-If you are already inside the lesson folder, skip the cd command. Stay in this same directory for the following exercises. Nothing needs to be installed from a package manager.
-
 ## 2. Predict the result before looking at the output
 
-Write the decision and matching statement IDs for each request. TLS here is a Boolean input to a local function. Do not disable transport security on a real client.
+Write the decision and matching statement IDs for each request. TLS here is the simulated value of `aws:SecureTransport`. Do not disable transport security on a real client.
 
 | Case | Operation | Key | TLS | Your prediction |
 |---|---|---|---|---|
@@ -52,130 +44,34 @@ Write the decision and matching statement IDs for each request. TLS here is a Bo
 | Insecure future | GetObject | releases/v43/orders-service.zip | false | |
 | Replace release | PutObject | releases/v42/orders-service.zip | true | |
 
-## 3. Read the actual JSON and run the checks
+## 3. Test the policy with request conditions
 
-Copy the whole block, from python3 to the final PY. The quoted heredoc sends the program to Python without shell substitution.
+1. Copy the complete policy from [Day 5, section 3](DOCS.md#3-write-the-permissions-policy). Look for both `ReadApprovedReleases` and `DenyInsecureReleaseReads`.
+2. Paste it in **Custom** mode. Select **S3 → GetObject**. Set the resource to `arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip`.
+3. Under global request conditions set **aws:SecureTransport** to **true**. Run the simulation. The matching allow covers v42.
+4. Change only the version segment of the requested ARN. Test v41, then v43. Restore v42 and switch the condition to **false**. Test v42 and v43 again. This changes simulated context only.
+5. Restore **true**, select **PutObject** and test v42. Check the action’s resource field again after changing actions.
 
-```bash
-python3 - <<'PY'
-import json
-import re
-from pathlib import Path
+| Test | Expected decision | Why |
+|---|---|---|
+| v41 and v42 reads, secure | Allowed | Both object ARNs are approved |
+| v43 read, secure | Implicit deny | No matching allow |
+| v42 and v43 reads, insecure | Explicit deny | The transport deny covers every release |
+| v42 write | Implicit deny | Neither read statement grants upload |
 
-text = Path("DOCS.md").read_text(encoding="utf-8")
-documents = [json.loads(raw) for raw in re.findall(
-    r"^```json\n(.*?)\n```", text, re.MULTILINE | re.DOTALL
-)]
-policy, = [doc for doc in documents if "Statement" in doc]
-rules = policy["Statement"]
-bucket = "arn:aws:s3:::orders-production-deployments/"
+Swap the two statements in the draft and rerun the v42 insecure case. An explicit deny still wins. If a result differs, check whether the global condition is missing and whether the action still points at the right ARN.
 
-def many(value):
-    return [value] if isinstance(value, str) else value
+## 4. Catch an overly broad fix
 
-def resource_matches(pattern, target):
-    if "*" not in pattern:
-        return pattern == target
-    if pattern.count("*") != 1 or not pattern.endswith("*"):
-        raise ValueError("Unsupported resource pattern")
-    return target.startswith(pattern[:-1])
+Change only the allow statement’s resource to `"arn:aws:s3:::orders-production-deployments/releases/*"`. A secure v43 read now passes. This violates the original requirement. Restore the two exact ARNs and verify v43 is denied again.
 
-def evaluate(statements, action, key, tls):
-    hits = []
-    for rule in statements:
-        if action.lower() not in [a.lower() for a in many(rule["Action"])]:
-            continue
-        if not any(resource_matches(r, bucket + key)
-                   for r in many(rule["Resource"])):
-            continue
-        if "Condition" in rule:
-            if rule["Condition"] != {"Bool": {"aws:SecureTransport": "false"}}:
-                raise ValueError("Unsupported condition")
-            if tls:
-                continue
-        hits.append((rule["Effect"], rule.get("Sid", "Unnamed")))
-    effects = {effect for effect, sid in hits}
-    if "Deny" in effects:
-        decision = "EXPLICIT_DENY"
-    elif "Allow" in effects:
-        decision = "ALLOW"
-    else:
-        decision = "IMPLICIT_DENY"
-    return decision, sorted(sid for effect, sid in hits)
+Now assume v43 has been approved. Add its exact ARN as a third array entry. Check the secure and insecure reads again. Expect allow and explicit deny respectively. Discard this draft before continuing.
 
-cases = [
-    ("rollback", "s3:GetObject", "releases/v41/orders-service.zip", True, "ALLOW"),
-    ("current", "s3:GetObject", "releases/v42/orders-service.zip", True, "ALLOW"),
-    ("future", "s3:GetObject", "releases/v43/orders-service.zip", True, "IMPLICIT_DENY"),
-    ("insecure-current", "s3:GetObject", "releases/v42/orders-service.zip", False, "EXPLICIT_DENY"),
-    ("insecure-future", "s3:GetObject", "releases/v43/orders-service.zip", False, "EXPLICIT_DENY"),
-    ("overwrite", "s3:PutObject", "releases/v42/orders-service.zip", True, "IMPLICIT_DENY"),
-]
-for label, action, key, tls, expected in cases:
-    result, matches = evaluate(rules, action, key, tls)
-    print(label, result, ", ".join(matches) or "-")
-    assert result == expected, label
-    assert evaluate(rules[::-1], action, key, tls) == (result, matches)
-print("Statement order checks passed")
+## 5. Test read and write separation
 
-extra = {
-    "Sid": "ReadFutureRelease",
-    "Effect": "Allow",
-    "Action": "s3:GetObject",
-    "Resource": bucket + "releases/v43/orders-service.zip",
-}
-for tls, expected in [(True, "ALLOW"), (False, "EXPLICIT_DENY")]:
-    decision, _ = evaluate(rules + [extra], "s3:GetObject",
-                           "releases/v43/orders-service.zip", tls)
-    print("v43 with extra allow", tls, decision)
-    assert decision == expected
-PY
-```
+Use a new **Custom** test. Paste the deliberately broad policy below. Simulate each action against each object ARN, one pair at a time.
 
-Expected output
-
-```text
-rollback ALLOW ReadApprovedReleases
-current ALLOW ReadApprovedReleases
-future IMPLICIT_DENY -
-insecure-current EXPLICIT_DENY DenyInsecureReleaseReads, ReadApprovedReleases
-insecure-future EXPLICIT_DENY DenyInsecureReleaseReads
-overwrite IMPLICIT_DENY -
-Statement order checks passed
-v43 with extra allow True ALLOW
-v43 with extra allow False EXPLICIT_DENY
-```
-
-### How to interpret the program
-
-- The regular expression extracts fenced JSON examples. The assignment to `policy,` requires exactly one full document with a Statement field.
-- `many` converts a single value into a list so both JSON forms use the same comparisons.
-- `resource_matches` interprets the final star as a prefix match. Without the star, the full ARN must match exactly.
-- `continue` skips a rule whose action, resource or condition fails. A skipped rule contributes no effect.
-- The program records all matches so you can see why a deny won. Real AWS error messages do not necessarily expose every matching rule.
-- The slice `rules[::-1]` reverses statement order. The extra allow is evaluated in memory without modifying the original.
-
-## 4. Reproduce an overly broad change
-
-In a copy of the step 3 terminal block, insert the following immediately before the line that starts with `cases =`. Do not edit the committed policy.
-
-```python
-rules[0]["Resource"] = bucket + "releases/*"
-```
-
-Predict the first assertion failure. The future release now has an allow, so the program should stop at `AssertionError: future`. This is a successful negative test. Restore the original block to recover the intended behavior.
-
-## 5. Write two statements and test all four combinations
-
-The requirement has changed. The application must read the v42 archive and write one report. It must never use this grant to replace the release or read the report.
-
-First write a complete identity policy on paper or in an unsaved editor. Use the following test to check your answer. Replace the JSON between the triple quotes with your draft. The initial example demonstrates the overly broad grant from section 7 of the lesson.
-
-```bash
-python3 - <<'PY'
-import json
-
-policy = json.loads("""
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -189,39 +85,16 @@ policy = json.loads("""
     }
   ]
 }
-""")
-
-def many(x):
-    return [x] if isinstance(x, str) else x
-
-for s in policy["Statement"]:
-    assert s["Effect"] == "Allow" and "Condition" not in s
-    assert set(s) <= {"Effect", "Action", "Resource", "Sid"}
-
-for op in ("GetObject", "PutObject"):
-    for key in ("releases/v42/orders-service.zip", "reports/deployment-status.json"):
-        arn = "arn:aws:s3:::orders-production-deployments/" + key
-        granted = any("s3:" + op in many(s["Action"])
-                      and arn in many(s["Resource"])
-                      for s in policy["Statement"])
-        expected = (op, key) in {
-            ("GetObject", "releases/v42/orders-service.zip"),
-            ("PutObject", "reports/deployment-status.json"),
-        }
-        print(op, key, granted, "PASS" if granted == expected else "FAIL")
-PY
 ```
 
-This second test isolates the two exact actions and two exact resources. Use the action capitalization shown. Do not add a wildcard, condition or deny to this small test.
+| Operation | Broad policy | Corrected policy |
+|---|---|---|
+| Read the release | Allow | Allow |
+| Write the release | Allow, unintended | Implicit deny |
+| Read the report | Allow, unintended | Implicit deny |
+| Write the report | Allow | Allow |
 
-Expected result before the correction
-
-```text
-GetObject releases/v42/orders-service.zip True PASS
-GetObject reports/deployment-status.json True FAIL
-PutObject releases/v42/orders-service.zip True FAIL
-PutObject reports/deployment-status.json True PASS
-```
+Write your own two-statement correction. Replace the entire draft and repeat all four tests. Compare with the answer below.
 
 <details>
 <summary>Reveal one correct policy after writing your draft</summary>
@@ -250,30 +123,13 @@ This standalone exercise tests only action and resource pairing. Replacing the f
 
 </details>
 
-Expected result after the correction
-
-```text
-GetObject releases/v42/orders-service.zip True PASS
-GetObject reports/deployment-status.json False PASS
-PutObject releases/v42/orders-service.zip False PASS
-PutObject reports/deployment-status.json True PASS
-```
-
-The two false results are intentional. The model checks only these four pairs. Review every other grant separately before concluding that a real caller cannot perform either operation.
-
 ## 6. Troubleshoot unexpected results
 
-| Symptom | First check |
-|---|---|
-| FileNotFoundError | Confirm the current directory contains both Day 5 files. |
-| JSONDecodeError | Check quotation marks, commas and brackets. Standard JSON does not support comments or trailing commas. |
-| ValueError when loading the lesson | Confirm exactly one JSON block in DOCS.md contains a full policy with Statement. |
-| No assertion failure after broadening access | Use normal Python execution with assertions enabled and confirm the change is before the test loop. |
-| All four operations remain allowed | Check whether you left the combined broad allow in the policy. A narrow allow does not remove a broader one. |
+If all four operations remain allowed, check for another selected policy or a leftover two-action statement. If the editor rejects the draft, make sure it contains the complete document and no Markdown fences. Keep the report and release ARNs separate.
 
 ## 7. Cleanup and observations
 
-The programs exit after the checks. No AWS resources or persistent files are created. Discard unsaved test drafts if no longer needed. Keep any real credentials, account IDs and organization details out of this public repository.
+Discard the drafts and sign out of the learning account. No objects or policies were created. Record only sanitized results.
 
 - My six predicted decisions —
 - Which statement ID explains the transport denial —

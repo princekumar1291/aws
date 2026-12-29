@@ -11,15 +11,11 @@ Read [the lesson](DOCS.md) first. Use this fictional incident for every step.
 
 ## 1. Prepare the exercise
 
-You need a terminal with Bash or Zsh and Python 3.8 or newer. Run the blocks in a terminal, from any directory. Each block is self-contained.
+Use an approved learning account. Check your account in the AWS Management Console, then open **IAM → Policy simulator → Custom**. Use the JSON editor inside the simulator. Keep other drafts and boundaries out of the test unless a step explicitly calls for them. Choose the service and action, enter the complete resource ARN, run the simulation and expand the result to read its explanation.
 
-```bash
-python3 --version
-```
+These are fictional resources. The simulator evaluates permissions without executing the operation. Do not create or attach a policy, role or bucket. If you cannot access the simulator, use the decision tables as a walkthrough and leave the UI checks pending. [AWS simulator instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html)
 
-Expect a Python 3 version. If Python is unavailable, work through the tables on paper and use the expected output to check your reasoning.
-
-**Scope and cost.** No credentials, network calls, package installs, persistent files or cloud resources are involved. AWS charges for these steps are zero. This is a local teaching model. It accepts facts you derive from the policies, so a wrong assumption about an ARN or condition will affect your conclusion. It does not parse policy JSON or simulate the full AWS authorization engine.
+The console’s Custom mode can test identity policies and one permissions boundary. The bucket deny and organization policy exercises below use a separate review. You do not need permission to administer an organization.
 
 ## 2. Write down a prediction
 
@@ -34,7 +30,7 @@ flowchart LR
     D --> E["Retest each change separately"]
 ```
 
-Before running the code, predict both the outcome and the cause for every row. Each experiment starts from the original state.
+Before opening the simulator, predict both the outcome and the cause for every row. Each experiment starts from the original state.
 
 | Experiment | Boundary includes v41 | Bucket denies v41 | Your prediction |
 |---|---|---|---|
@@ -43,142 +39,60 @@ Before running the code, predict both the outcome and the cause for every row. E
 | Clear quarantine | No | No | |
 | Resolve both | Yes | No | |
 
-## 3. Isolate the causes
+## 3. Isolate the boundary in the console
 
-The shell passes the lines between `<<'PY'` and `PY` to Python. The quoted delimiter prevents shell expansion. The function records all blockers in a list. In AWS, a single explicit deny already decides the request and a 403 may mention just one reason.
+1. In **Custom** mode, enter this identity policy. It grants exactly the two approved reads.
 
-```bash
-python3 - <<'PY'
-def inspect_read(in_boundary, quarantined):
-    blockers = []
-    if quarantined:
-        blockers.append("bucket explicit deny")
-    if not in_boundary:
-        blockers.append("boundary missing allow")
-    return "DENY / " + " / ".join(blockers) if blockers else "ALLOW"
-
-cases = [
-    ("original", False, True),
-    ("boundary changed", True, True),
-    ("quarantine cleared", False, False),
-    ("both resolved", True, False),
-]
-for label, permitted, blocked in cases:
-    print(label, "=>", inspect_read(permitted, blocked))
-PY
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadReleaseAndRollback",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip",
+        "arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip"
+      ]
+    }
+  ]
+}
 ```
 
-Expected output
+2. Add **S3 → GetObject**. Copy the v41 object ARN from the policy into the resource field. Run the simulation and repeat with v42. Both should be allowed.
+3. In the simulator, add the complete `ApprovedRuntimeRead` policy from [section 4](DOCS.md#4-why-the-permissions-boundary-changes-rollback) as the **permissions boundary**. Keep the identity policy selected. Recheck both ARNs. Expect implicit deny for v41 and allow for v42.
+4. If v41 still passes, check whether you accidentally added the boundary as a second identity policy. If both fail, confirm you retained the original grant and selected the exact object ARN.
+5. In the simulated boundary only, replace its resource string with the same two-element array as the identity policy. Confirm v41 passes in this isolated test. Keep the actual bucket quarantine unchanged.
 
-```text
-original => DENY / bucket explicit deny / boundary missing allow
-boundary changed => DENY / bucket explicit deny
-quarantine cleared => DENY / boundary missing allow
-both resolved => ALLOW
-```
+## 4. Investigate the second blocker
 
-The role grant stayed constant throughout. Adding another identical role grant changes none of the inputs. If the incident is real, obtain the artifact owner’s decision on the quarantine. The last row assumes the artifact was independently approved.
+Read the `QuarantineV41` statement in [section 5](DOCS.md#5-the-second-reason-rollback-fails). If an existing lab bucket is available, **S3 → General purpose buckets → select bucket → Permissions → Bucket policy** shows its own policy. Inspect only. Never edit a bucket policy for this test.
 
-## 4. Compare grants and organization controls
+The console’s Custom mode cannot include this bucket policy. Combine the evidence on paper.
 
-Here we isolate one S3 read. `role_grant` means an identity-based allow. The bucket can be silent or name an exact role or session ARN. The model assumes root and account allow the action, one OU lies between them, and no session policy applies. Each string in `ou_allows` stands for the service coverage of one policy at that OU. The explicit deny flags represent already matched statements.
+| Scenario | Expected full decision | Reason |
+|---|---|---|
+| Original | Denied | Quarantine applies and the boundary omits v41 |
+| Boundary approved | Denied | Bucket deny still applies |
+| Quarantine cleared | Denied | Boundary still omits v41 |
+| Both resolved after approval | Allowed | Grant survives both checks |
 
-Predict how many of these nine reads will succeed.
+An exact same-account role ARN grant remains limited by a boundary omission. An exact session ARN grant is evaluated differently, but a matching explicit deny still applies to it. Review [the principal comparison](DOCS.md#41-why-the-principal-in-a-bucket-policy-matters).
 
-```bash
-python3 - <<'PY'
-def decide(role_grant=True, bucket="silent", boundary=True,
-           ou_allows=("all",), scp_deny=False, rcp_deny=False,
-           bucket_deny=False):
-    if scp_deny:
-        return "DENY / SCP explicit deny"
-    if rcp_deny:
-        return "DENY / RCP explicit deny"
-    if bucket_deny:
-        return "DENY / bucket explicit deny"
-    if not any(service in ("all", "s3") for service in ou_allows):
-        return "DENY / no OU allow"
-    if bucket == "session":
-        return "ALLOW / direct session grant"
-    if not (role_grant or bucket == "role"):
-        return "DENY / no grant"
-    if not boundary:
-        return "DENY / boundary missing allow"
-    return "ALLOW / role"
+## 5. Check inherited controls and negative cases
 
-cases = [
-    ("boundary alone", dict(role_grant=False)),
-    ("bucket names role", dict(role_grant=False, bucket="role")),
-    ("role limited", dict(role_grant=False, bucket="role", boundary=False)),
-    ("session grant", dict(role_grant=False, bucket="session", boundary=False)),
-    ("quarantine", dict(bucket="session", boundary=False, bucket_deny=True)),
-    ("EC2 only", dict(ou_allows=("ec2",))),
-    ("two OU policies", dict(ou_allows=("ec2", "all"))),
-    ("parent deny", dict(scp_deny=True)),
-    ("resource deny", dict(rcp_deny=True)),
-]
-for name, changes in cases:
-    print(name, "=>", decide(**changes))
-PY
-```
+For the fictional organization, write down the root, production OU and account. Consider three scenarios without changing live policies.
 
-Expected output
+| SCPs at the OU, with S3 allowed at the other levels | Predicted result |
+|---|---|
+| EC2 only | Missing S3 allow at the OU |
+| EC2 plus FullAWSAccess | S3 passes this check |
+| FullAWSAccess and matching explicit deny | Denied despite the broad allow |
 
-```text
-boundary alone => DENY / no grant
-bucket names role => ALLOW / role
-role limited => DENY / boundary missing allow
-session grant => ALLOW / direct session grant
-quarantine => DENY / bucket explicit deny
-EC2 only => DENY / no OU allow
-two OU policies => ALLOW / role
-parent deny => DENY / SCP explicit deny
-resource deny => DENY / RCP explicit deny
-```
+An applicable resource control policy deny on the bucket’s account also blocks the read. Custom mode cannot simulate these organization policies. Review [SCP inheritance](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html) and [RCP evaluation](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps_evaluation.html).
 
-Three reads succeed. Compare rows 3 and 4. The grant recipient changes which implicit limits apply. Compare rows 6 and 7. The second allow at the same OU restores service coverage. An explicit deny still wins in row 8.
-
-**Try a controlled failure.** In the block above, change the two-policy tuple to `("ec2", "lambda")` and rerun it. Expect `two OU policies => DENY / no OU allow`. Both policies permit services, but neither covers S3. Restore the original tuple to reproduce the initial result.
-
-The model returns one reason in a chosen order. Never infer AWS error ordering from it. It omits wildcard principal conditions, explicit identity and boundary denies, cross-account evaluation, different services and most request context. Use [AWS evaluation rules](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html) when those details matter.
-
-## 5. Verify the proposed recovery with positive and negative tests
-
-Assume the owner has cleared v41 and the role and boundary should permit exactly the two approved downloads. An upload and a future release must remain unavailable. The code models a request as an action and key in a single fixed bucket. Set intersection represents the identity-based route. There are no other grants or restrictions in this test.
-
-```bash
-python3 - <<'PY'
-def read(release):
-    return ("s3:GetObject", "releases/" + release + "/orders-service.zip")
-
-v41, v42, v43 = [read(v) for v in ("v41", "v42", "v43")]
-upload = ("s3:PutObject", v42[1])
-role = {v41, v42}
-boundary = {v41, v42}
-expected = {v41: True, v42: True, v43: False, upload: False}
-effective = role & boundary
-for request, required in expected.items():
-    allowed = request in effective
-    print(*request, "ALLOW" if allowed else "DENY")
-    if allowed != required:
-        raise SystemExit("Unexpected result for " + str(request))
-print("All four checks passed")
-PY
-```
-
-Expected output
-
-```text
-s3:GetObject releases/v41/orders-service.zip ALLOW
-s3:GetObject releases/v42/orders-service.zip ALLOW
-s3:GetObject releases/v43/orders-service.zip DENY
-s3:PutObject releases/v42/orders-service.zip DENY
-All four checks passed
-```
-
-**Prove the tests catch a mistake.** Add `v43` to the role set only. All four checks should still pass because the boundary excludes it. Now add `v43` to the boundary set too. The script should stop with `Unexpected result` on v43 and exit unsuccessfully. Restore both sets and rerun the original block.
-
-This demonstrates why reviewing both policies matters even when a negative test passes. An unnecessarily broad role grant can become effective when a boundary changes later.
+In the simulator, test **GetObject** on v43 and **PutObject** on v42. Both should remain denied. In the identity draft alone, add the v43 ARN. The two-item boundary still blocks it. Now add the same ARN to the boundary draft. A v43 read succeeds, exposing the overly broad change. Remove v43 from both drafts and verify denial again.
 
 ## 6. Make the incident decision
 
@@ -186,11 +100,9 @@ Write a short incident update using the evidence above. Include the exact failed
 
 If the storage team reports a compromised build, keep it quarantined. Coordinate a known-good alternative and verify the approved key, artifact integrity and application health. If v41 has been independently cleared, review the narrowly scoped changes with the relevant policy owners. Repeat the authorized positive and negative tests in an isolated learning environment before relying on any real recovery plan.
 
-If the model output differs, check spelling, capitalization and Boolean values. A one-element Python tuple requires a trailing comma. If the shell keeps prompting, put the closing `PY` alone at the start of its line.
-
 ## 7. Cleanup and learner observations
 
-Each Python process exits after its block. There are no AWS resources to remove. Discard any temporary copies you made. Record only sanitized observations.
+Close the simulator without attaching anything. No organization, bucket or role settings were changed. Record UI observations separately from the worked policy comparisons.
 
 - My original prediction and any mismatch —
 - The two independent blockers —

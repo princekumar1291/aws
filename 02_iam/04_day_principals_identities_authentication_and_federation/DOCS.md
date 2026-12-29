@@ -28,7 +28,7 @@ By the end of this lesson, you should be able to trace a request from the person
 | What does AWS evaluate? | Separate permission to assume a role from permission to use S3. |
 | Where did the request fail? | Use identity evidence to choose the next diagnostic step. |
 
-**Prerequisites** — Day 1’s API request model, Day 2’s account boundaries and Day 3’s `aws sts get-caller-identity` command. The practical works offline with Python 3.
+**Prerequisites** — Day 1’s API request model, Day 2’s account boundaries and Day 3’s `aws sts get-caller-identity` command. The practical uses IAM Policy Simulator in the AWS console.
 
 ---
 
@@ -265,46 +265,18 @@ A real HTTP 403 alone would not prove this diagnosis. Check the exact object key
 
 ## 9. Practical — trace the three callers
 
-### Part A — Offline exercise
+### Part A — Test one role at a time
 
-Predict the result of each row before running this Python example.
+Follow the [console practical](PRACTICAL.md). Use **IAM → Policy simulator → Custom** to compare the same v42 object ARN against three separate draft identity policies.
 
-```python
-from fnmatch import fnmatchcase
+| Role | Requested operation | Expected initial result |
+|---|---|---|
+| devops-engg | GetObject | Allowed |
+| ArtifactPublisher | PutObject | Allowed |
+| OrdersRuntime | GetObject | Implicit deny |
+| OrdersRuntime | PutObject | Implicit deny |
 
-rules = {
-    "devops-engg": ("s3:GetObject", "releases/*"),
-    "ArtifactPublisher": ("s3:PutObject", "releases/*"),
-    "OrdersRuntime": ("s3:GetObject", "releases/v41/*"),
-}
-
-requests = [
-    ("devops-engg", "s3:GetObject"),
-    ("ArtifactPublisher", "s3:PutObject"),
-    ("OrdersRuntime", "s3:GetObject"),
-    ("OrdersRuntime", "s3:PutObject"),
-]
-
-key = "releases/v42/orders-service.zip"
-
-for role, action in requests:
-    allowed_action, pattern = rules[role]
-    match = action == allowed_action and fnmatchcase(key, pattern)
-    print(role, action, "MATCH" if match else "NO MATCH")
-```
-
-Expected output
-
-```text
-devops-engg s3:GetObject MATCH
-ArtifactPublisher s3:PutObject MATCH
-OrdersRuntime s3:GetObject NO MATCH
-OrdersRuntime s3:PutObject NO MATCH
-```
-
-Change only the runtime pattern to `releases/v42/orders-service.zip` and rerun. **Only row three should change.** Row four checks that fixing download access did not also grant upload access.
-
-This exercise compares one action and one key pattern per role. It omits role trust, credential validation, resource policies and other IAM controls. A match is evidence about this model only.
+Correct the runtime read resource to include the approved v42 archive. Only the third row should change. Then test rollback access to v41 separately.
 
 ### Part B — Optional identity check
 

@@ -207,10 +207,10 @@ With RCPs enabled, AWS attaches `RCPFullAWSAccess` throughout the hierarchy. It 
 
 ## 7. Practical walkthrough and troubleshooting
 
-Open the [Day 7 offline practical](https://github.com/princekumar1291/aws/blob/main/02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md). You need Python 3 and no AWS credentials.
+Open the [Day 7 console practical](https://github.com/princekumar1291/aws/blob/main/02_iam/07_day_resource_policies_permission_boundaries_and_organization_policies/PRACTICAL.md). Use Custom mode in IAM Policy Simulator for the boundary check.
 
 1. Predict the result for each of the four quarantine and boundary combinations in Section 5.
-2. Run the model. It reports every blocker it checks so you can see both causes together.
+2. Compare the simulated boundary decision with the bucket deny statement. Evaluate both blockers together on paper.
 3. Compare an EC2-only OU with one that also has `FullAWSAccess`. Explain the change without modifying the role.
 4. Test a recovery that permits approved reads while rejecting v43 and an upload.
 

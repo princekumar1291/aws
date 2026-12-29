@@ -6,7 +6,7 @@
 
 - Draw account, Region, AZ, VPC, subnet, application, and database boundaries.
 - Investigate the loss of each AZ and identify a hidden shared dependency.
-- Calculate surviving capacity with a local example.
+- Calculate surviving capacity after an AZ failure.
 - Optionally inspect caller identity, AZ IDs, and subnet placement using existing authorized access.
 - Propose improvements and distinguish calculations, inspections, and untested design assumptions.
 
@@ -15,7 +15,7 @@
 **Design a two-AZ application and investigate its failure boundaries.**
 
 **Learner status:** Not performed or reported yet.  
-**Exercise types:** Tabletop architecture and local capacity calculation; optional read-only AWS inspection.  
+**Exercise types:** AWS Console inspection and a capacity worksheet.<br>
 **Resources created:** None by the instructions below.  
 **Time:** About 45–75 minutes, with extra time for discussion.
 
@@ -65,38 +65,17 @@ flowchart TD
     Correct -->|Yes| Load["Calculate surviving capacity in Part C"]
 ```
 
-### Part C: calculate surviving capacity locally
+### Part C — Calculate surviving capacity
 
-Assume peak traffic is 800 requests per second. The capacity figures below are hypothetical sustained capacities, not AWS instance benchmarks.
+Assume a peak of 800 requests per second. These are illustrative sustained capacities. Multiply the number of healthy zones by capacity per zone. For loss of one zone, subtract one from the zone count before multiplying.
 
-Run this calculation using Python 3:
+| Deployment | Normal capacity | After one AZ fails | Enough for 800? |
+|---|---|---|---|
+| 2 zones × 500 | 1,000 | 1 × 500 = 500 | No, short by 300 |
+| 2 zones × 1,000 | 2,000 | 1 × 1,000 = 1,000 | Yes, 200 spare |
+| 3 zones × 500 | 1,500 | 2 × 500 = 1,000 | Yes, 200 spare |
 
-```bash
-python3 - <<'PY'
-peak_rps = 800
-
-for zones, per_zone_rps in [(2, 500), (2, 1000), (3, 500)]:
-    normal_rps = zones * per_zone_rps
-    surviving_rps = (zones - 1) * per_zone_rps
-    outcome = "SUFFICIENT" if surviving_rps >= peak_rps else "INSUFFICIENT"
-    print(
-        f"{zones} AZs x {per_zone_rps} requests/s: "
-        f"normal={normal_rps}, after_one_AZ_loss={surviving_rps}, {outcome}"
-    )
-PY
-```
-
-Expected output:
-
-```text
-2 AZs x 500 requests/s: normal=1000, after_one_AZ_loss=500, INSUFFICIENT
-2 AZs x 1000 requests/s: normal=2000, after_one_AZ_loss=1000, SUFFICIENT
-3 AZs x 500 requests/s: normal=1500, after_one_AZ_loss=1000, SUFFICIENT
-```
-
-The calculation creates no files and makes no network requests. If Python is unavailable, calculate the same rows manually.
-
-Now answer:
+Check your design with these questions.
 
 1. Why is 1,000 requests/s of normal capacity insufficient to guarantee handling 800 requests/s after one of two equal AZs is lost?
 2. Does a sufficient application-tier number prove that the database and network can sustain the workload?
@@ -105,7 +84,17 @@ Now answer:
 
 **Limit:** this is capacity arithmetic, not a simulation of AWS outages, routing, database promotion, replication, or autoscaling.
 
-### Part D: optional read-only AWS inspection
+### Part D — Verify actual zone placement in the console
+
+1. Check the account menu in your sandbox. Open **AWS Global View → Regions**. Select an enabled Region, such as Mumbai, and choose **View details → Zones**.
+2. Filter mentally to rows of type **Availability zone**. Record two zone names and their **Zone ID** values privately. Do not opt into extra Regions or zones.
+3. Open **VPC → Subnets** in the same Region. Select one existing subnet and inspect its VPC ID, Availability Zone and IPv4 CIDR. Compare a second subnet in the same VPC if available.
+4. Match the displayed zone names to the IDs from step 2. Two subnets in the same zone still share a zone failure boundary. If no rows appear, clear filters and check the Region. If the sandbox is empty, continue with Part E.
+5. For a controlled design failure, place both application instances in the first subnet on your diagram. Cross out its zone. Compare the surviving capacity with the design using two zones. Restore the two-zone drawing. No infrastructure should be changed.
+
+See [AWS zone identification](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html) and [VPC subnets](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html).
+
+### Optional CLI comparison
 
 Use this part only if you already have a configured, authenticated learning profile. Replace learning with the intended profile name. If access is not ready, record this part as pending and continue to Part E; Day 3 covers setup.
 

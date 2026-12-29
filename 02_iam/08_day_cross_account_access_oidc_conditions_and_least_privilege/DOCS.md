@@ -237,11 +237,11 @@ Role chaining limits the second session to one hour. For these two environments,
 
 ## 9. Practical walkthrough and troubleshooting
 
-Open the [Day 8 offline practical](https://github.com/princekumar1291/aws/blob/main/02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md). It reads the example policies directly from this lesson.
+Open the [Day 8 console practical](https://github.com/princekumar1291/aws/blob/main/02_iam/08_day_cross_account_access_oidc_conditions_and_least_privilege/PRACTICAL.md). Use the trust policy for a claim comparison and the permissions policy in IAM Policy Simulator.
 
 1. Reproduce the branch-to-environment subject mismatch.
 2. Test staging, production, a feature branch and a different repository.
-3. Remove the branch check in memory and observe which negative test fails.
+3. Cover the branch check on paper and identify which unwanted job could now qualify.
 4. Compare a missing cross-account trust relationship with a denied upload.
 
 | Symptom | Investigate first |

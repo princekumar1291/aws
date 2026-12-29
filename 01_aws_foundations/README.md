@@ -40,7 +40,7 @@
 ### Day 3 — Learning account, CLI identity, and cost visibility
 
 - [DOCS.md — caller identity, Region selection and billing](03_day_learning_account_cli_identity_and_cost_visibility/DOCS.md)
-- [PRACTICAL.md — offline failure cases and optional live verification](03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md)
+- [PRACTICAL.md — console account checks, billing and optional CLI verification](03_day_learning_account_cli_identity_and_cost_visibility/PRACTICAL.md)
 - Learn to compare a signed caller identity with a trusted target, distinguish Region settings, read cost estimates and verify cleanup.
 
 ## How this folder grows

@@ -925,27 +925,7 @@ Explicit `--profile` selection is different from merely setting `AWS_PROFILE`. T
 
 Avoid printing credential values into a terminal that might be recorded or shared.
 
-Instead, print only variable names.
-
-```bash
-python3 - <<'PY'
-import os
-
-for name in sorted(os.environ):
-    if name.startswith("AWS_"):
-        print(name)
-PY
-```
-
-Example output:
-
-```text
-AWS_DEFAULT_REGION
-AWS_PROFILE
-AWS_REGION
-```
-
-This allows you to identify which configuration variables are present without exposing their values.
+In your terminal application or development environment, review the names of configured variables privately. Look for `AWS_PROFILE`, `AWS_REGION` and `AWS_DEFAULT_REGION`. Never paste credential values or screenshots into the course.
 
 ---
 
@@ -1680,95 +1660,13 @@ Official references — [Managing costs with AWS Budgets](https://docs.aws.amazo
 
 # 18. Today's practical
 
-We have two practical paths.
+## Practical A — Test identity and Region selection in the console
 
-- **Practical A** works completely offline without an AWS account.
-- **Practical B** uses an existing personal learning account or an explicitly authorized sandbox.
+Open the account menu in an approved learning account. Compare the account number and identity with the expected assignment. Open EC2 and confirm the Region. Stop if any of the three values differ.
 
-I have verified the offline exercise locally. I have not accessed your AWS accounts or created any AWS resources.
+Use [the five practice cases](PRACTICAL.md) to distinguish the intended account, a different account, a lookalike role, the wrong Region and missing evidence. Then use **Billing and Cost Management → Bills** to inspect the current month. Cancel the budget draft before saving.
 
-## Practical A — Simulate an account mismatch
-
-### Objective
-
-Understand how a deployment can detect an unexpected AWS account before proceeding.
-
-Run this simplified example locally.
-
-```bash
-python3 - <<'PY'
-expected_account = "111111111111"
-actual_account = "222222222222"
-
-if actual_account != expected_account:
-    print("ERROR: AWS account mismatch")
-    print("Expected:", expected_account)
-    print("Actual:", actual_account)
-    print("Deployment blocked")
-    raise SystemExit(1)
-
-print("Account matched")
-PY
-```
-
-Expected output:
-
-```text
-ERROR: AWS account mismatch
-Expected: 111111111111
-Actual: 222222222222
-Deployment blocked
-```
-
-### What did we learn?
-
-The expected account was defined independently of the observed account.
-
-The comparison failed.
-
-The program returned a non-zero exit status.
-
-A correctly configured CI/CD pipeline can use that failure to prevent subsequent deployment steps.
-
-### Additional exercise
-
-Change:
-
-```python
-actual_account = "222222222222"
-```
-
-To:
-
-```python
-actual_account = "111111111111"
-```
-
-Execute the script again.
-
-Expected output:
-
-```text
-Account matched
-```
-
-The complete practical file contains a more comprehensive exercise that checks five situations.
-
-| Test case | Verified result |
-|---|---|
-| Intended account, role and Region | `MATCH` |
-| Wrong account | `STOP account` |
-| Similar but incorrect role name | `STOP identity` |
-| Wrong Region | `STOP region` |
-| Missing identity evidence | `STOP account` |
-
-All five offline test cases passed during my verification.
-
-The exercise uses simulated data. It does not provide actual AWS authentication or enforce infrastructure permissions.
-
----
-
-## Practical B — Verify your AWS CLI identity
+## Practical B — Optional AWS CLI identity check
 
 Only perform the live steps using an appropriate personal learning account or authorized sandbox.
 
@@ -1781,7 +1679,7 @@ aws --version
 Expected format:
 
 ```text
-aws-cli/2.x.x Python/... Darwin/...
+aws-cli/2.x.x ...
 ```
 
 ### Step 2 — List available profiles
@@ -1806,16 +1704,6 @@ It does not prove which accounts those profiles access.
 
 ### Step 3 — Inspect AWS environment variable names
 
-```bash
-python3 - <<'PY'
-import os
-
-for name in sorted(os.environ):
-    if name.startswith("AWS_"):
-        print(name)
-PY
-```
-
 Check whether any unexpected credential-related configuration is present.
 
 Avoid changing your professional profiles while performing this exercise.
@@ -1836,7 +1724,7 @@ aws login --profile learning
 
 Choose the applicable method.
 
-If you have no personal learning account configured, continue with the offline practical for now.
+If you have no personal learning account configured, use the five sample cases for now.
 
 ### Step 5 — Inspect the selected configuration
 
@@ -2296,7 +2184,7 @@ Record these privately before a lab.
 | Cost owner and alert destination | Learner, monitored personal inbox | Someone must notice and act |
 | Stop time and evidence | End of lab, resource inventory checked again | A browser tab closing does not cancel an AWS resource |
 
-If you lack a sandbox, the offline exercise is sufficient to practice the decisions. There is no need to borrow a company profile.
+If you lack a sandbox, the sample cases are sufficient to practice the decisions. There is no need to borrow a company profile.
 
 ### Locate the failure before changing anything
 

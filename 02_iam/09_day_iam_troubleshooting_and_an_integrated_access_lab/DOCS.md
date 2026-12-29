@@ -216,11 +216,11 @@ Pause promotion until the runtime verifies the expected artifact and passes its 
 
 ## 8. Practical walkthrough
 
-Open the [Day 9 integrated practical](https://github.com/princekumar1291/aws/blob/main/02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/PRACTICAL.md). The offline lab reads the two events and both policies from this lesson. No AWS credentials are needed.
+Open the [Day 9 integrated practical](https://github.com/princekumar1291/aws/blob/main/02_iam/09_day_iam_troubleshooting_and_an_integrated_access_lab/PRACTICAL.md). Use the CloudTrail console for event history and IAM Policy Simulator for the policy checks. The supplied records support a walkthrough without account access.
 
-1. Predict both decisions before running the model.
-2. Compare the policy result with the simulated S3 response.
-3. Change one variable at a time. Observe why adding list access changes the error without restoring the release.
+1. Predict both decisions before running the simulations.
+2. Compare each policy decision with the supplied S3 response.
+3. Change one variable at a time. Predict why list access would change the error without restoring the release.
 4. Verify the corrected key, rollback access and prohibited operations. Write a short incident report.
 
 ## 9. Revision questions

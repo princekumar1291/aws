@@ -66,6 +66,8 @@ Keep each day's material in its own pair of files. Preserve existing answers and
 
 ## Practical work
 
+Use the AWS Management Console as the primary way to test each concept. Give the navigation path, values to enter, expected results, a controlled failure, recovery and cleanup. Keep relevant CLI examples optional. Do not include Python exercises or scripts unless the learner specifically asks. If the UI cannot perform a test, explain the limitation and use a clearly labeled worked example.
+
 Prefer a dedicated learning account and temporary/federated access. Before a resource-creating lab, explain what will exist, what can incur charges, how to verify the result, and how to remove it.
 
 Do not assume a service, allowance, quota, feature, or Region is available. Verify current official documentation for the specific lesson. Check current Terraform behavior in HashiCorp's official documentation when teaching Terraform.

@@ -38,7 +38,7 @@ The earlier three-month deadline has been removed. Expand explanations, practica
 | 8 | Cross-account access, OIDC, conditions, and least privilege | Presented | Not reported | Not confirmed |
 | 9 | IAM troubleshooting and an integrated access lab | Presented | Not reported | Not confirmed |
 
-The tutor verified Day 1's local HTTP example, Day 2's capacity calculation and command syntax, and Day 3's offline caller checks and cost calculation. The offline examples for Days 4–9 were checked locally. No AWS inspection was run against the learner's account. Tutor verification does not count as learner exercise completion.
+The original local exercises were checked before the course switched to AWS Console walkthroughs for Days 1–9. The revised steps have not been run in the learner’s AWS account. Learner practice and understanding remain unconfirmed.
 
 ## Folder policy
 

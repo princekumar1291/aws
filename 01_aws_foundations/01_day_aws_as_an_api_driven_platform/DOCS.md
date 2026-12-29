@@ -16,7 +16,7 @@
 
 **Teaching status:** Presented in this learning chat.  
 **Practical status:** Not yet reported by the learner.  
-**Study time:** About two hours, including discussion, the local exercise, and recall.  
+**Study time:** About two hours, including discussion, the console exercise, and recall.<br>
 **Prerequisites:** Basic familiarity with servers, HTTP, and an application deployment.
 
 ### Learning outcomes
@@ -96,7 +96,7 @@ aws ec2 describe-instances \
 
 The response describes instance information. It is not a test of an application's HTTP endpoint. [AWS CLI: describe-instances](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-instances.html)
 
-We will configure and verify CLI identity in Day 3. Today's hands-on exercise runs locally.
+We will configure and verify CLI identity in Day 3. Today’s exercise uses the EC2 console and sample HTTP results.
 
 ### Authentication and authorization answer different questions
 
@@ -223,9 +223,7 @@ curl normally does not treat an HTTP error response as a transfer failure. A 404
 
 For a pipeline gate, define the required endpoint, response, and meaningful behavior. A command completing successfully is useful evidence only when its success condition matches the deployment requirement.
 
-Follow [Day 1 practical steps](PRACTICAL.md#day-1). First draw a management path and an application path. Then use a small local HTTP server to observe a reachable process, a missing endpoint, and a working static endpoint.
-
-The local exercise demonstrates evidence and request behavior. It does not emulate AWS, IAM, an actual application readiness probe, or a cloud deployment.
+Follow [Day 1 practical steps](PRACTICAL.md#day-1). First draw a management path and an application path. Then inspect EC2 status checks and compare them with the result of an application health check. Use the sample responses if you have no existing sandbox endpoint.
 
 ### Understanding questions
 

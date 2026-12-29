@@ -31,7 +31,7 @@ By the end of this lesson, you’ll be able to prove that diagnosis and explain 
 | Which permissions apply? | Separate the source identity’s permissions from the target session’s permissions. |
 | Why does a long-running job fail? | Diagnose role chaining, expired credentials and failed refresh. |
 
-**Prerequisites** — Day 4’s role session ARN and Day 5’s policy evaluation rules. The practical uses Python 3 and fictional records. It needs no AWS account.
+**Prerequisites** — Day 4’s role session ARN and Day 5’s policy evaluation rules. Use the IAM console and the supplied fictional records.
 
 ## 2. Separate the three decisions
 
@@ -355,9 +355,9 @@ A session policy cannot expand the role’s identity-based permissions. The thir
 
 ## 8. Practical — diagnose the first failed operation
 
-Open the [Day 6 practical](https://github.com/princekumar1291/aws/blob/main/02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md). The offline program reads the policies from this lesson and traces fictional requests.
+Open the [Day 6 practical](https://github.com/princekumar1291/aws/blob/main/02_iam/06_day_roles_trust_policies_sts_and_temporary_credentials/PRACTICAL.md). Inspect role trust, compare the two release reads in IAM Policy Simulator and review existing CloudTrail events where available.
 
-Before running it, predict each result.
+Predict the outcome of these six scenarios before checking the answer column.
 
 | Change | Expected result |
 |---|---|
@@ -370,7 +370,7 @@ Before running it, predict each result.
 
 For each failure, answer two questions. **Did STS issue the target session? Which request failed first?** That distinction tells you where to investigate.
 
-The lab creates no AWS resources. Its simplified model cannot validate a live trust relationship or reproduce every AWS policy type.
+The lab creates no AWS resources. The simulator checks the read policy. Review trust and credential lifetime separately.
 
 ## 9. Production troubleshooting guide
 
