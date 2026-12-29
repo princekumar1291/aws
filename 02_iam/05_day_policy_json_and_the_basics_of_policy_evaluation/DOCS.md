@@ -249,6 +249,30 @@ Suppose you want the runtime to read a release and upload a report. A reviewer s
 
 AWS does not pair action one with resource one. Both actions support object resources, so all four combinations match.
 
+Follow the two arrows from each action. The `PutObject` arrow to `orders-service.zip` shows why this statement also allows the runtime to overwrite the release archive.
+
+```mermaid
+flowchart LR
+    subgraph Actions
+        Get("s3:GetObject")
+        Put("s3:PutObject")
+    end
+    subgraph Resources
+        Archive("orders-service.zip")
+        Report("deployment-status.json")
+    end
+
+    Get -->|Allowed| Archive
+    Get -->|Allowed| Report
+    Put -->|Allowed| Archive
+    Put -->|Allowed| Report
+
+    classDef action fill:#1b2538,stroke:#39455c,color:#ffffff
+    classDef resource fill:#1c2920,stroke:#3a493d,color:#ffffff
+    class Get,Put action
+    class Archive,Report resource
+```
+
 | Action | Release archive | Report |
 |---|---|---|
 | GetObject | Intended | Unintended |
