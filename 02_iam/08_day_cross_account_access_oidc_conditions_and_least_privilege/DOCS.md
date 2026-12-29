@@ -30,8 +30,8 @@ We will use a fictional repository called `acme/orders`. A build job produces an
 
 | Environment | AWS account | Publishing role | Permitted destination |
 |---|---|---|---|
-| Staging | `222222222222` | `OrdersStagePublisher` | `s3://example-orders-stage/releases/*` |
-| Production | `111111111111` | `OrdersProdPublisher` | `s3://example-orders-artifacts/releases/*` |
+| Staging | `222222222222` | `OrdersStagePublisher` | `s3://orders-staging-deployments/releases/*` |
+| Production | `111111111111` | `OrdersProdPublisher` | `s3://orders-production-deployments/releases/*` |
 
 Both jobs run from `main`. Only the production job should obtain the production role. Each bucket belongs to the account in its row. Assume ordinary single-part uploads with S3-managed encryption and no additional grants or restrictions unless stated.
 
@@ -152,7 +152,7 @@ Attach this separate **permissions policy** to the production role.
     {
       "Effect": "Allow",
       "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/*"
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/*"
     }
   ]
 }
@@ -162,14 +162,14 @@ The trust policy decides who can obtain the session. This policy supplies the se
 
 | Request | Result under our assumptions |
 |---|---|
-| Upload `releases/v43/app.zip` | Allowed |
+| Upload `releases/v43/orders-service.zip` | Allowed |
 | Upload `reports/payroll.csv` | Denied |
-| Delete `releases/v42/app.zip` | Denied |
-| Upload a replacement at `releases/v42/app.zip` | **Allowed** |
+| Delete `releases/v42/orders-service.zip` | Denied |
+| Upload a replacement at `releases/v42/orders-service.zip` | **Allowed** |
 
 The last row matters during rollback. A publisher with `PutObject` can write an existing key even without `DeleteObject`. If releases must be immutable, design and enforce a write-once control. Unique filenames alone cannot enforce that requirement. [S3 PutObject behavior](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
 
-For staging, change the provider account to `222222222222`, the subject suffix to `environment:staging` and the destination to `arn:aws:s3:::example-orders-stage/releases/*`. Keep the branch and audience checks. Test each role against the other environment’s bucket.
+For staging, change the provider account to `222222222222`, the subject suffix to `environment:staging` and the destination to `arn:aws:s3:::orders-staging-deployments/releases/*`. Keep the branch and audience checks. Test each role against the other environment’s bucket.
 
 ## 7. Connect GitHub Actions to the role
 

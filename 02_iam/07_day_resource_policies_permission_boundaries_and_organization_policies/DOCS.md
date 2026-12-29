@@ -3,9 +3,9 @@
 Your deployment succeeds. Ten minutes later, the application starts returning errors. You trigger a rollback and see this in the deployment log.
 
 ```text
-10:00  OrdersRuntime  GetObject  releases/v42/app.zip  200 OK
-10:10  OrdersRuntime  GetObject  releases/v41/app.zip  403 AccessDenied
-10:11  OrdersRuntime  GetObject  releases/v42/app.zip  200 OK
+10:00  OrdersRuntime  GetObject  releases/v42/orders-service.zip  200 OK
+10:10  OrdersRuntime  GetObject  releases/v41/orders-service.zip  403 AccessDenied
+10:11  OrdersRuntime  GetObject  releases/v42/orders-service.zip  200 OK
 ```
 
 You open the IAM role. Its policy explicitly allows both files.
@@ -29,7 +29,7 @@ Day 6 explained how Amazon EC2 obtained temporary credentials for `OrdersRuntime
 | Principal making the call | `arn:aws:sts::111111111111:assumed-role/OrdersRuntime/i-0123456789abcdef0` |
 | IAM role behind the session | `arn:aws:iam::111111111111:role/OrdersRuntime` |
 | Action | `s3:GetObject` |
-| Resource | `arn:aws:s3:::example-orders-artifacts/releases/v41/app.zip` |
+| Resource | `arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip` |
 | Context | HTTPS, same member account owns the role and bucket |
 
 An Amazon Resource Name (ARN) identifies an AWS resource or principal. Notice the two different ARNs above. The role persists across deployments. The session represents a particular use of that role.
@@ -50,8 +50,8 @@ Here is the relevant statement from the role’s policy.
   "Effect": "Allow",
   "Action": "s3:GetObject",
   "Resource": [
-    "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip",
-    "arn:aws:s3:::example-orders-artifacts/releases/v41/app.zip"
+    "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip",
+    "arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip"
   ]
 }
 ```
@@ -73,7 +73,7 @@ Now run a separate thought experiment. Remove the role’s read grant, assume al
         "AWS": "arn:aws:iam::111111111111:role/OrdersRuntime"
       },
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip"
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
     }
   ]
 }
@@ -103,7 +103,7 @@ Return to the incident. Restore the original role grant for both files. The plat
       "Sid": "ApprovedRuntimeRead",
       "Effect": "Allow",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip"
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
     }
   ]
 }
@@ -146,7 +146,7 @@ The storage team shows you another statement in the bucket policy.
   "Effect": "Deny",
   "Principal": "*",
   "Action": "s3:GetObject",
-  "Resource": "arn:aws:s3:::example-orders-artifacts/releases/v41/app.zip"
+  "Resource": "arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip"
 }
 ```
 

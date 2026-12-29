@@ -99,20 +99,20 @@ Here is a reduced, synthetic extract from a separately configured S3 data event 
     "requestID": "P9",
     "eventName": "HeadObject",
     "userIdentity": {"arn": "arn:aws:sts::111111111111:assumed-role/OrdersProdPublisher/orders-8241"},
-    "requestParameters": {"bucketName": "example-orders-artifacts", "key": "releases/v43/app.zip"},
+    "requestParameters": {"bucketName": "orders-production-deployments", "key": "releases/v43/orders-service.zip"},
     "errorCode": "AccessDenied"
   },
   {
     "requestID": "R9",
     "eventName": "HeadObject",
     "userIdentity": {"arn": "arn:aws:sts::111111111111:assumed-role/OrdersRuntime/i-0123456789abcdef0"},
-    "requestParameters": {"bucketName": "example-orders-artifacts", "key": "releases/v43/App.zip"},
+    "requestParameters": {"bucketName": "orders-production-deployments", "key": "releases/v43/Orders-service.zip"},
     "errorCode": "AccessDenied"
   }
 ]
 ```
 
-Match the service’s `requestID` with the application error where available. CloudTrail’s `eventID` identifies the event record. Check the time, Region and caller as well. Notice the capital **A** in R9. [CloudTrail record fields](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html)
+Match the service’s `requestID` with the application error where available. CloudTrail’s `eventID` identifies the event record. Check the time, Region and caller as well. Notice the capital **O** in R9. [CloudTrail record fields](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html)
 
 ## 4. Translate the API call into a permission
 
@@ -149,7 +149,7 @@ Assume HTTPS, S3-managed encryption, one account, no version ID and no other gra
   "Statement": [{
     "Effect": "Allow",
     "Action": "s3:PutObject",
-    "Resource": "arn:aws:s3:::example-orders-artifacts/releases/*"
+    "Resource": "arn:aws:s3:::orders-production-deployments/releases/*"
   }]
 }
 ```
@@ -163,14 +163,14 @@ For this release, the runtime has been approved to read the current and rollback
     "Effect": "Allow",
     "Action": "s3:GetObject",
     "Resource": [
-      "arn:aws:s3:::example-orders-artifacts/releases/v43/*",
-      "arn:aws:s3:::example-orders-artifacts/releases/v42/*"
+      "arn:aws:s3:::orders-production-deployments/releases/v43/*",
+      "arn:aws:s3:::orders-production-deployments/releases/v42/*"
     ]
   }]
 }
 ```
 
-The successful upload record names `releases/v43/app.zip`. A storage owner independently confirms the lowercase key exists and `releases/v43/App.zip` is absent.
+The successful upload record names `releases/v43/orders-service.zip`. A storage owner independently confirms the lowercase key exists and `releases/v43/Orders-service.zip` is absent.
 
 | Evidence | P9 — publisher | R9 — runtime |
 |---|---|---|
@@ -179,7 +179,7 @@ The successful upload record names `releases/v43/app.zip`. A storage owner indep
 | Exact key exists | Yes | No |
 | Diagnosis | Missing read grant for the verification step | Incorrect key hidden behind a 403 |
 
-S3 keys are case-sensitive. S3 also provides strong read-after-write consistency for object metadata. With a completed write to the same bucket and no intervening change, waiting will never turn `App.zip` into `app.zip`. [Object key naming](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-keys.html) · [S3 consistency](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
+S3 keys are case-sensitive. S3 also provides strong read-after-write consistency for object metadata. With a completed write to the same bucket and no intervening change, waiting will never turn `Orders-service.zip` into `orders-service.zip`. [Object key naming](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-keys.html) · [S3 consistency](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
 
 ## 6. Test the hypothesis with IAM Policy Simulator
 
@@ -189,7 +189,7 @@ In an authorized learning account, select the role in IAM Policy Simulator, choo
 aws iam simulate-principal-policy \
   --policy-source-arn arn:aws:iam::111111111111:role/OrdersRuntime \
   --action-names s3:GetObject \
-  --resource-arns arn:aws:s3:::example-orders-artifacts/releases/v43/App.zip \
+  --resource-arns arn:aws:s3:::orders-production-deployments/releases/v43/Orders-service.zip \
   --query 'EvaluationResults[].[EvalActionName,EvalDecision,MissingContextValues]' \
   --output json
 ```
@@ -210,7 +210,7 @@ If the evidence still disagrees, inspect the role policy version active at the t
 
 **P9.** The publisher’s intended job is upload only. Keep the write grant. Record the successful upload response and exact key, then have the existing runtime reader verify the approved artifact before promotion. If independent verification by the publisher is mandatory, review a narrowly scoped read grant knowing it also permits downloading the object body.
 
-**R9.** Correct the deployment configuration to use `app.zip`. Pass the exact key from the release manifest to the runtime so two scripts cannot construct different names.
+**R9.** Correct the deployment configuration to use `orders-service.zip`. Pass the exact key from the release manifest to the runtime so two scripts cannot construct different names.
 
 Pause promotion until the runtime verifies the expected artifact and passes its health check. If verification fails, retain the known-good v42 deployment. A successful metadata read alone cannot establish application health or artifact integrity.
 

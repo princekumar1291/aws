@@ -23,7 +23,7 @@ Expect a Python version and both Markdown files. Each subsequent block runs inde
 
 ## 2. Build an evidence table
 
-Cover the answer guide in the lesson. The upload succeeded at 09:00:08 UTC for the exact key `releases/v43/app.zip`. For the exercise, a storage owner confirms that only this release and `releases/v42/app.zip` exist in the bucket. The two failures happened within four seconds of the upload.
+Cover the answer guide in the lesson. The upload succeeded at 09:00:08 UTC for the exact key `releases/v43/orders-service.zip`. For the exercise, a storage owner confirms that only this release and `releases/v42/orders-service.zip` exist in the bucket. The two failures happened within four seconds of the upload.
 
 ```mermaid
 flowchart TD
@@ -69,9 +69,9 @@ Expected output
 
 ```text
 P9 OrdersProdPublisher HeadObject s3:GetObject
-arn:aws:s3:::example-orders-artifacts/releases/v43/app.zip
+arn:aws:s3:::orders-production-deployments/releases/v43/orders-service.zip
 R9 OrdersRuntime HeadObject s3:GetObject
-arn:aws:s3:::example-orders-artifacts/releases/v43/App.zip
+arn:aws:s3:::orders-production-deployments/releases/v43/Orders-service.zip
 ```
 
 **Stop and predict.** Which request would you expect IAM Policy Simulator to allow? If you changed only the publisher’s permissions, which request would still fail? Do not infer object existence from the status alone.
@@ -91,9 +91,9 @@ raw = Path("DOCS.md").read_text(encoding="utf-8")
 events, publisher, runtime = [
     json.loads(block) for block in re.findall(r"^```json\n(.*?)\n```", raw, re.M | re.S)
 ]
-bucket = "arn:aws:s3:::example-orders-artifacts"
-current = bucket + "/releases/v43/app.zip"
-rollback = bucket + "/releases/v42/app.zip"
+bucket = "arn:aws:s3:::orders-production-deployments"
+current = bucket + "/releases/v43/orders-service.zip"
+rollback = bucket + "/releases/v42/orders-service.zip"
 inventory = {current, rollback}
 roles = {"OrdersProdPublisher": publisher, "OrdersRuntime": runtime}
 
@@ -154,7 +154,7 @@ tests = [
     ("publisher read", publisher, "s3:GetObject", current, "implicitDeny"),
     ("publisher delete", publisher, "s3:DeleteObject", current, "implicitDeny"),
     ("runtime upload", runtime, "s3:PutObject", current, "implicitDeny"),
-    ("runtime reports", runtime, "s3:GetObject", bucket + "/reports/a.csv", "implicitDeny"),
+    ("runtime reports", runtime, "s3:GetObject", bucket + "/reports/monthly-sales.csv", "implicitDeny"),
     ("runtime list", runtime, "s3:ListBucket", bucket, "implicitDeny"),
 ]
 for label, policy, action, resource, expected in tests:

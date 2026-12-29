@@ -23,7 +23,7 @@ Expect a Python 3 version. If Python is unavailable, work through the tables on 
 
 ## 2. Write down a prediction
 
-Take the same-account read of `releases/v41/app.zip`. The role grants the read, its boundary omits v41 and the bucket explicitly denies it. All applicable organization policies permit the request. No session policy applies.
+Take the same-account read of `releases/v41/orders-service.zip`. The role grants the read, its boundary omits v41 and the bucket explicitly denies it. All applicable organization policies permit the request. No session policy applies.
 
 ```mermaid
 flowchart LR
@@ -149,7 +149,7 @@ Assume the owner has cleared v41 and the role and boundary should permit exactly
 ```bash
 python3 - <<'PY'
 def read(release):
-    return ("s3:GetObject", "releases/" + release + "/app.zip")
+    return ("s3:GetObject", "releases/" + release + "/orders-service.zip")
 
 v41, v42, v43 = [read(v) for v in ("v41", "v42", "v43")]
 upload = ("s3:PutObject", v42[1])
@@ -169,10 +169,10 @@ PY
 Expected output
 
 ```text
-s3:GetObject releases/v41/app.zip ALLOW
-s3:GetObject releases/v42/app.zip ALLOW
-s3:GetObject releases/v43/app.zip DENY
-s3:PutObject releases/v42/app.zip DENY
+s3:GetObject releases/v41/orders-service.zip ALLOW
+s3:GetObject releases/v42/orders-service.zip ALLOW
+s3:GetObject releases/v43/orders-service.zip DENY
+s3:PutObject releases/v42/orders-service.zip DENY
 All four checks passed
 ```
 

@@ -32,9 +32,9 @@ Open [DOCS.md](DOCS.md) and locate the five statements by their Sid values. For 
 |---|---|---|
 | TrustEC2 | OrdersRuntime trust policy | May the EC2 service assume the role? |
 | PassOrdersRuntimeToEC2 | Deployment identity | May this deployment pass this specific role to EC2? |
-| RequestInspectionRole | ReleaseOperator permissions | Does the source grant access to request ReleaseInspector? |
-| TrustReleaseOperator | ReleaseInspector trust policy | Does the target trust this source role? |
-| InspectRelease42 | ReleaseInspector permissions | Does the role grant the v42 object read? |
+| RequestInspectionRole | ReleaseOperator permissions | Can the source role assume `devops-engg`? |
+| TrustReleaseOperator | `devops-engg` trust policy | Does the target trust this source role? |
+| InspectRelease42 | `devops-engg` permissions | Does the role grant the v42 object read? |
 
 The EC2 path and the inspection path are independent. The inspection role does not require permission to pass OrdersRuntime.
 
@@ -108,7 +108,7 @@ for example in examples:
         rules[sid] = rule
 
 source = "arn:aws:iam::222222222222:role/ReleaseOperator"
-target = "arn:aws:iam::111111111111:role/ReleaseInspector"
+target = "arn:aws:iam::111111111111:role/devops-engg"
 runtime = "arn:aws:iam::111111111111:role/OrdersRuntime"
 service = "ec2.amazonaws.com"
 trust = rules["TrustEC2"]
@@ -140,7 +140,7 @@ def trace(grant=True, trusted=None, seconds=1800, version=42, minute=10):
         return "NO_SESSION", "DURATION"
     if minute * 60 >= seconds:
         return "ISSUED", "EXPIRED"
-    obj = f"arn:aws:s3:::example-orders-artifacts/releases/v{version}/app.zip"
+    obj = f"arn:aws:s3:::orders-production-deployments/releases/v{version}/orders-service.zip"
     if permission["Resource"] != obj or (
         permission["Action"], permission["Effect"]
     ) != ("s3:GetObject", "Allow"):
@@ -249,7 +249,7 @@ The code uses Python’s standard library and retains no credentials or resource
 - My five policy owners —
 - Why passing the role is different from assuming it —
 - First failed step in each scenario —
-- Why v41 fails for the inspector but is available to the runtime —
+- Why v41 fails for `devops-engg` but is available to the runtime —
 - Why the original credential set failed after 31 minutes —
 - What happens when renewal fails —
 - A remaining question for Day 7 —

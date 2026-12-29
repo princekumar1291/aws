@@ -17,7 +17,7 @@
 
 ## 1. Draw the release from memory
 
-An engineer inspects a release, GitHub Actions publishes it and an EC2 application downloads it. All three operations refer to the key `releases/v42/app.zip` in a fictional bucket.
+An engineer inspects a release, GitHub Actions publishes it and an EC2 application downloads it. All three operations refer to the key `releases/v42/orders-service.zip` in a fictional bucket.
 
 Before opening the answer, give each actor a credential source, role or assignment, action and verification method. Distinguish the system that issues identity evidence from the service that receives the object request.
 
@@ -26,11 +26,11 @@ Before opening the answer, give each actor a credential source, role or assignme
 
 | Actor | How the actor gets credentials | Example assignment or role | Operation | What evidence matters? |
 |---|---|---|---|---|
-| Engineer | Workforce login through Identity Center and an assigned permission set | Inspector | s3:GetObject | Caller from the same CLI profile and the exact object read |
+| Engineer | Workforce login through Identity Center and an assigned permission set | devops-engg | s3:GetObject | Caller from the same CLI profile and the exact object read |
 | CI job | GitHub OIDC token exchanged at STS | ArtifactPublisher | s3:PutObject | Job’s assumed-role session and upload result |
 | EC2 application | SDK uses temporary credentials from an attached instance profile | OrdersRuntime | s3:GetObject | Caller resolved in the application’s own context and the failing key |
 
-Inspector is a shorthand for the exercise. An actual Identity Center role can have a generated name. A group is a way to assign access, never the caller in this example.
+`devops-engg` is a shorthand for the exercise. An actual Identity Center role can have a generated name. A group is a way to assign access, never the caller in this example.
 
 </details>
 
@@ -40,13 +40,13 @@ Assume the following three simplified rules. Only the example bucket is in scope
 
 | Role | Action | Allowed object key pattern |
 |---|---|---|
-| Inspector | s3:GetObject | releases/* |
+| devops-engg | s3:GetObject | releases/* |
 | ArtifactPublisher | s3:PutObject | releases/* |
 | OrdersRuntime | s3:GetObject | releases/v41/* |
 
 Write down the result of these four requests against the version 42 key.
 
-1. Inspector downloads the file.
+1. `devops-engg` downloads the file.
 2. ArtifactPublisher uploads the file.
 3. OrdersRuntime downloads the file.
 4. OrdersRuntime uploads the file.
@@ -62,19 +62,19 @@ python3 - <<'PY'
 from fnmatch import fnmatchcase
 
 rules = {
-    "Inspector": ("s3:GetObject", "releases/*"),
+    "devops-engg": ("s3:GetObject", "releases/*"),
     "ArtifactPublisher": ("s3:PutObject", "releases/*"),
     "OrdersRuntime": ("s3:GetObject", "releases/v41/*"),
 }
 
 requests = [
-    ("Inspector", "s3:GetObject"),
+    ("devops-engg", "s3:GetObject"),
     ("ArtifactPublisher", "s3:PutObject"),
     ("OrdersRuntime", "s3:GetObject"),
     ("OrdersRuntime", "s3:PutObject"),
 ]
 
-key = "releases/v42/app.zip"
+key = "releases/v42/orders-service.zip"
 
 for role, action in requests:
     allowed_action, pattern = rules[role]
@@ -88,7 +88,7 @@ The dictionary gives each role one allowed action and one pattern. The loop test
 Expected output
 
 ```text
-Inspector s3:GetObject MATCH
+devops-engg s3:GetObject MATCH
 ArtifactPublisher s3:PutObject MATCH
 OrdersRuntime s3:GetObject NO MATCH
 OrdersRuntime s3:PutObject NO MATCH
@@ -101,13 +101,13 @@ The third request has the correct action but misses the allowed version. The fou
 In the previous block, replace only the OrdersRuntime rule with this line and run the block again.
 
 ```python
-    "OrdersRuntime": ("s3:GetObject", "releases/v42/app.zip"),
+    "OrdersRuntime": ("s3:GetObject", "releases/v42/orders-service.zip"),
 ```
 
 Expected output
 
 ```text
-Inspector s3:GetObject MATCH
+devops-engg s3:GetObject MATCH
 ArtifactPublisher s3:PutObject MATCH
 OrdersRuntime s3:GetObject MATCH
 OrdersRuntime s3:PutObject NO MATCH
@@ -117,15 +117,15 @@ Only the runtime download changed. That is your positive check. The runtime uplo
 
 ### Challenge — protect rollback
 
-Change only the key to `releases/v41/app.zip` and run the narrow version 42 model again. The runtime download fails. Why does this matter if deployment rolls back?
+Change only the key to `releases/v41/orders-service.zip` and run the narrow version 42 model again. The runtime download fails. Why does this matter if deployment rolls back?
 
 Run this separate check to compare a two-version release window with an unrestricted release prefix.
 
 ```bash
 python3 - <<'PY'
-allowed = {"releases/v41/app.zip", "releases/v42/app.zip"}
+allowed = {"releases/v41/orders-service.zip", "releases/v42/orders-service.zip"}
 for version in (41, 42, 43):
-    key = f"releases/v{version}/app.zip"
+    key = f"releases/v{version}/orders-service.zip"
     print(key, "MATCH" if key in allowed else "NO MATCH")
 PY
 ```
@@ -133,9 +133,9 @@ PY
 Expected output
 
 ```text
-releases/v41/app.zip MATCH
-releases/v42/app.zip MATCH
-releases/v43/app.zip NO MATCH
+releases/v41/orders-service.zip MATCH
+releases/v42/orders-service.zip MATCH
+releases/v43/orders-service.zip NO MATCH
 ```
 
 For this last check only the resource dimension changes. The intended action remains GetObject. A broad `releases/*` pattern would match version 43 too. If rollback matters, decide explicitly which older releases to retain and when to remove their access.
@@ -167,12 +167,12 @@ If the application caller is correct, check the exact key, its existence with an
 ## 6. Optional read-only caller check
 
 1. Independently record the expected account and identity from the approved sandbox assignment. Keep the details private.
-2. Confirm that `learning` is your intended sandbox profile. Substitute its actual name and approved Region if needed. Avoid a default profile fallback.
+2. Confirm that `devops-engg` is your intended sandbox profile. Substitute its actual name and approved Region if needed. Avoid a default profile fallback.
 3. Run the command only for that trusted profile.
 
 ```bash
 aws sts get-caller-identity \
-  --profile learning \
+  --profile devops-engg \
   --region ap-south-1 \
   --query '{Account:Account,Arn:Arn}' \
   --output json \
@@ -186,7 +186,7 @@ A possible fictional result is shown below.
 ```json
 {
   "Account": "111111111111",
-  "Arn": "arn:aws:sts::111111111111:assumed-role/ExampleInspector/practice"
+  "Arn": "arn:aws:sts::111111111111:assumed-role/devops-engg/practice"
 }
 ```
 

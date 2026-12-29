@@ -14,7 +14,7 @@
 
 ## 1. Establish the test scope
 
-Use the fictional role OrdersRuntime and the bucket example-orders-artifacts. Assume one account and an already authenticated role session. Evaluate the identity policies shown in this exercise alone.
+Use the fictional role OrdersRuntime and the bucket orders-production-deployments. Assume one account and an already authenticated role session. Evaluate the identity policies shown in this exercise alone.
 
 The model supports only the concrete forms used below. It compares actions without case sensitivity and S3 keys with case sensitivity. It handles exact resources, a single trailing wildcard, and the specific Bool test used in the lesson. It deliberately omits other policy types, principal evaluation, missing context keys, general IAM wildcard syntax and service-specific behavior. Do not use it to approve deployed access.
 
@@ -45,12 +45,12 @@ Write the decision and matching statement IDs for each request. TLS here is a Bo
 
 | Case | Operation | Key | TLS | Your prediction |
 |---|---|---|---|---|
-| Rollback | GetObject | releases/v41/app.zip | true | |
-| Current | GetObject | releases/v42/app.zip | true | |
-| Future | GetObject | releases/v43/app.zip | true | |
-| Insecure current | GetObject | releases/v42/app.zip | false | |
-| Insecure future | GetObject | releases/v43/app.zip | false | |
-| Replace release | PutObject | releases/v42/app.zip | true | |
+| Rollback | GetObject | releases/v41/orders-service.zip | true | |
+| Current | GetObject | releases/v42/orders-service.zip | true | |
+| Future | GetObject | releases/v43/orders-service.zip | true | |
+| Insecure current | GetObject | releases/v42/orders-service.zip | false | |
+| Insecure future | GetObject | releases/v43/orders-service.zip | false | |
+| Replace release | PutObject | releases/v42/orders-service.zip | true | |
 
 ## 3. Read the actual JSON and run the checks
 
@@ -68,7 +68,7 @@ documents = [json.loads(raw) for raw in re.findall(
 )]
 policy, = [doc for doc in documents if "Statement" in doc]
 rules = policy["Statement"]
-bucket = "arn:aws:s3:::example-orders-artifacts/"
+bucket = "arn:aws:s3:::orders-production-deployments/"
 
 def many(value):
     return [value] if isinstance(value, str) else value
@@ -104,12 +104,12 @@ def evaluate(statements, action, key, tls):
     return decision, sorted(sid for effect, sid in hits)
 
 cases = [
-    ("rollback", "s3:GetObject", "releases/v41/app.zip", True, "ALLOW"),
-    ("current", "s3:GetObject", "releases/v42/app.zip", True, "ALLOW"),
-    ("future", "s3:GetObject", "releases/v43/app.zip", True, "IMPLICIT_DENY"),
-    ("insecure-current", "s3:GetObject", "releases/v42/app.zip", False, "EXPLICIT_DENY"),
-    ("insecure-future", "s3:GetObject", "releases/v43/app.zip", False, "EXPLICIT_DENY"),
-    ("overwrite", "s3:PutObject", "releases/v42/app.zip", True, "IMPLICIT_DENY"),
+    ("rollback", "s3:GetObject", "releases/v41/orders-service.zip", True, "ALLOW"),
+    ("current", "s3:GetObject", "releases/v42/orders-service.zip", True, "ALLOW"),
+    ("future", "s3:GetObject", "releases/v43/orders-service.zip", True, "IMPLICIT_DENY"),
+    ("insecure-current", "s3:GetObject", "releases/v42/orders-service.zip", False, "EXPLICIT_DENY"),
+    ("insecure-future", "s3:GetObject", "releases/v43/orders-service.zip", False, "EXPLICIT_DENY"),
+    ("overwrite", "s3:PutObject", "releases/v42/orders-service.zip", True, "IMPLICIT_DENY"),
 ]
 for label, action, key, tls, expected in cases:
     result, matches = evaluate(rules, action, key, tls)
@@ -122,11 +122,11 @@ extra = {
     "Sid": "ReadFutureRelease",
     "Effect": "Allow",
     "Action": "s3:GetObject",
-    "Resource": bucket + "releases/v43/app.zip",
+    "Resource": bucket + "releases/v43/orders-service.zip",
 }
 for tls, expected in [(True, "ALLOW"), (False, "EXPLICIT_DENY")]:
     decision, _ = evaluate(rules + [extra], "s3:GetObject",
-                           "releases/v43/app.zip", tls)
+                           "releases/v43/orders-service.zip", tls)
     print("v43 with extra allow", tls, decision)
     assert decision == expected
 PY
@@ -183,8 +183,8 @@ policy = json.loads("""
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject"],
       "Resource": [
-        "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip",
-        "arn:aws:s3:::example-orders-artifacts/reports/result.json"
+        "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip",
+        "arn:aws:s3:::orders-production-deployments/reports/deployment-status.json"
       ]
     }
   ]
@@ -199,14 +199,14 @@ for s in policy["Statement"]:
     assert set(s) <= {"Effect", "Action", "Resource", "Sid"}
 
 for op in ("GetObject", "PutObject"):
-    for key in ("releases/v42/app.zip", "reports/result.json"):
-        arn = "arn:aws:s3:::example-orders-artifacts/" + key
+    for key in ("releases/v42/orders-service.zip", "reports/deployment-status.json"):
+        arn = "arn:aws:s3:::orders-production-deployments/" + key
         granted = any("s3:" + op in many(s["Action"])
                       and arn in many(s["Resource"])
                       for s in policy["Statement"])
         expected = (op, key) in {
-            ("GetObject", "releases/v42/app.zip"),
-            ("PutObject", "reports/result.json"),
+            ("GetObject", "releases/v42/orders-service.zip"),
+            ("PutObject", "reports/deployment-status.json"),
         }
         print(op, key, granted, "PASS" if granted == expected else "FAIL")
 PY
@@ -217,10 +217,10 @@ This second test isolates the two exact actions and two exact resources. Use the
 Expected result before the correction
 
 ```text
-GetObject releases/v42/app.zip True PASS
-GetObject reports/result.json True FAIL
-PutObject releases/v42/app.zip True FAIL
-PutObject reports/result.json True PASS
+GetObject releases/v42/orders-service.zip True PASS
+GetObject reports/deployment-status.json True FAIL
+PutObject releases/v42/orders-service.zip True FAIL
+PutObject reports/deployment-status.json True PASS
 ```
 
 <details>
@@ -234,13 +234,13 @@ PutObject reports/result.json True PASS
       "Sid": "ReadRelease",
       "Effect": "Allow",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip"
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
     },
     {
       "Sid": "WriteReport",
       "Effect": "Allow",
       "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/reports/result.json"
+      "Resource": "arn:aws:s3:::orders-production-deployments/reports/deployment-status.json"
     }
   ]
 }
@@ -253,10 +253,10 @@ This standalone exercise tests only action and resource pairing. Replacing the f
 Expected result after the correction
 
 ```text
-GetObject releases/v42/app.zip True PASS
-GetObject reports/result.json False PASS
-PutObject releases/v42/app.zip False PASS
-PutObject reports/result.json True PASS
+GetObject releases/v42/orders-service.zip True PASS
+GetObject reports/deployment-status.json False PASS
+PutObject releases/v42/orders-service.zip False PASS
+PutObject reports/deployment-status.json True PASS
 ```
 
 The two false results are intentional. The model checks only these four pairs. Review every other grant separately before concluding that a real caller cannot perform either operation.

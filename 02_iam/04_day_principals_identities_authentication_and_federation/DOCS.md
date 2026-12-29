@@ -5,8 +5,8 @@
 Your GitHub Actions job uploads a release to S3. The deployment turns green. Thirty seconds later, the application on EC2 fails to start.
 
 ```text
-CI job     PutObject  releases/v42/app.zip    200 OK
-EC2 app    GetObject  releases/v42/app.zip    403 AccessDenied
+CI job     PutObject  releases/v42/orders-service.zip    200 OK
+EC2 app    GetObject  releases/v42/orders-service.zip    403 AccessDenied
 ```
 
 You sign in, download the same file successfully and restart the application. It fails again.
@@ -64,7 +64,7 @@ These words describe different parts of the same request.
 | Principal | The caller AWS evaluates for a request | A session of `OrdersRuntime` |
 | Credentials | Material the client uses to authenticate | Temporary access key ID, secret access key and session token |
 | Action | The operation being authorized | `s3:GetObject` |
-| Resource | The target of the operation | `arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip` |
+| Resource | The target of the operation | `arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip` |
 | Context | Additional facts available during evaluation | Whether the request used secure transport |
 
 **Authentication** establishes who made a request. **Authorization** determines whether that caller may perform the action on the resource under the applicable conditions. [How IAM works](https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html)
@@ -251,8 +251,8 @@ Here is the intended access for our example. Each actor needs access only to the
 In this fictional incident, the application confirms that it is using `OrdersRuntime`. The team then finds that its only relevant allow covers this resource pattern.
 
 ```text
-Allowed    arn:aws:s3:::example-orders-artifacts/releases/v41/*
-Requested  arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip
+Allowed    arn:aws:s3:::orders-production-deployments/releases/v41/*
+Requested  arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip
 ```
 
 **The role is correct. The resource scope is stale.** The permission for version 41 does not match version 42. Assume there is no other applicable allow, no explicit deny and no additional encryption-key requirement in this example.
@@ -273,19 +273,19 @@ Predict the result of each row before running this Python example.
 from fnmatch import fnmatchcase
 
 rules = {
-    "Inspector": ("s3:GetObject", "releases/*"),
+    "devops-engg": ("s3:GetObject", "releases/*"),
     "ArtifactPublisher": ("s3:PutObject", "releases/*"),
     "OrdersRuntime": ("s3:GetObject", "releases/v41/*"),
 }
 
 requests = [
-    ("Inspector", "s3:GetObject"),
+    ("devops-engg", "s3:GetObject"),
     ("ArtifactPublisher", "s3:PutObject"),
     ("OrdersRuntime", "s3:GetObject"),
     ("OrdersRuntime", "s3:PutObject"),
 ]
 
-key = "releases/v42/app.zip"
+key = "releases/v42/orders-service.zip"
 
 for role, action in requests:
     allowed_action, pattern = rules[role]
@@ -296,23 +296,23 @@ for role, action in requests:
 Expected output
 
 ```text
-Inspector s3:GetObject MATCH
+devops-engg s3:GetObject MATCH
 ArtifactPublisher s3:PutObject MATCH
 OrdersRuntime s3:GetObject NO MATCH
 OrdersRuntime s3:PutObject NO MATCH
 ```
 
-Change only the runtime pattern to `releases/v42/app.zip` and rerun. **Only row three should change.** Row four checks that fixing download access did not also grant upload access.
+Change only the runtime pattern to `releases/v42/orders-service.zip` and rerun. **Only row three should change.** Row four checks that fixing download access did not also grant upload access.
 
 This exercise compares one action and one key pattern per role. It omits role trust, credential validation, resource policies and other IAM controls. A match is evidence about this model only.
 
 ### Part B — Optional identity check
 
-If you already have a trusted learning profile, run this in your personal learning environment.
+Use your trusted sandbox profile for this optional check. Replace the example profile `devops-engg` with the name of your own learning profile.
 
 ```bash
 aws sts get-caller-identity \
-  --profile learning \
+  --profile devops-engg \
   --region ap-south-1 \
   --query '{Account:Account,Arn:Arn}' \
   --output json \

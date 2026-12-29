@@ -3,6 +3,8 @@
 ## Learner and target
 
 - Role: DevOps engineer.
+- Use `devops-engg` for the DevOps engineer’s target IAM role and matching CLI profile in course examples, diagrams and practicals. Keep distinct names for source roles and workload roles.
+- Choose descriptive resource names. For S3 examples, name buckets by service, environment and purpose, and name files by their contents. Use paths such as `s3://orders-production-deployments/releases/v42/orders-service.zip` and `reports/deployment-status.json` consistently across lessons and labs.
 - Experience: 1.5 years.
 - Priority: detailed understanding and practical ability, with no pressure to finish within three months.
 - Planning horizon: around six months, flexible; extend the course when depth, practice, or revision needs more time.

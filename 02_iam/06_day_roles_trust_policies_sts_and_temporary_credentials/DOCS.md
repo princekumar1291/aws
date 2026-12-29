@@ -35,7 +35,7 @@ By the end of this lesson, you’ll be able to prove that diagnosis and explain 
 
 ## 2. Separate the three decisions
 
-Imagine a deployment engineer launches an EC2 instance. The application on that instance must download `releases/v42/app.zip`.
+Imagine a deployment engineer launches an EC2 instance. The application on that instance must download `releases/v42/orders-service.zip`.
 
 Three different authorization decisions are involved.
 
@@ -165,7 +165,7 @@ Now change the requirement. A release operator in a tooling account needs tempor
 | Source account | `222222222222` |
 | Source role | `ReleaseOperator` |
 | Target account | `111111111111` |
-| Target role | `ReleaseInspector` |
+| Target role | `devops-engg` |
 | Session name | `inspection-1842` |
 
 We use a separate inspection role so a human investigation does not require adding human trust to the EC2 runtime role.
@@ -182,7 +182,7 @@ Attach this permissions policy to `ReleaseOperator` in the tooling account.
       "Sid": "RequestInspectionRole",
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::111111111111:role/ReleaseInspector"
+      "Resource": "arn:aws:iam::111111111111:role/devops-engg"
     }
   ]
 }
@@ -190,7 +190,7 @@ Attach this permissions policy to `ReleaseOperator` in the tooling account.
 
 ### 5.2 Target account — does the inspection role trust that caller?
 
-This trust policy belongs to `ReleaseInspector` in the application account.
+This trust policy belongs to `devops-engg` in the application account.
 
 ```json
 {
@@ -216,12 +216,12 @@ sequenceDiagram
     participant STS as AWS STS
     participant Role as Target trust policy
     participant S3 as Amazon S3
-    Op->>STS: AssumeRole for ReleaseInspector
+    Op->>STS: AssumeRole for devops-engg
     Note over Op,STS: Source permission names the target role
     STS->>Role: Evaluate target trust for the source
     alt Assumption authorized
-        STS-->>Op: Temporary ReleaseInspector credentials
-        Op->>S3: Sign GetObject with inspector credentials
+        STS-->>Op: Temporary devops-engg credentials
+        Op->>S3: Sign GetObject with devops-engg credentials
         S3-->>Op: Release or access error
     else Assumption denied
         STS-->>Op: No target session
@@ -232,7 +232,7 @@ For this cross-account request, both sides must permit the assumption. Other app
 
 ### 5.3 Target account — what may the resulting session do?
 
-Attach this permissions policy to `ReleaseInspector`.
+Attach this permissions policy to `devops-engg`.
 
 ```json
 {
@@ -242,13 +242,13 @@ Attach this permissions policy to `ReleaseInspector`.
       "Sid": "InspectRelease42",
       "Effect": "Allow",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip"
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
     }
   ]
 }
 ```
 
-Assume this is the only relevant S3 grant and the Day 5 storage assumptions still apply. The inspector can read v42. It cannot read v41 or upload a replacement.
+Assume this is the only relevant S3 grant and the Day 5 storage assumptions still apply. The `devops-engg` session can read v42. It cannot read v41 or upload a replacement.
 
 **Can the operator bring its original permissions into this session?** No. An API request signed with the new credentials uses the assumed role’s access. The original credentials may still be usable separately. The permissions of the two roles do not add together. [Switching roles through the AWS API](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-api.html)
 
@@ -259,9 +259,9 @@ Assume this is the only relevant S3 grant and the Day 5 storage assumptions stil
 The following is an illustrative profile for an already authorized sandbox. It assumes an existing source profile named `learning-operator`. The fictional account IDs are for study.
 
 ```ini
-[profile release-inspector]
+[profile devops-engg]
 source_profile = learning-operator
-role_arn = arn:aws:iam::111111111111:role/ReleaseInspector
+role_arn = arn:aws:iam::111111111111:role/devops-engg
 role_session_name = inspection-1842
 duration_seconds = 1800
 region = ap-south-1
@@ -279,7 +279,7 @@ With a real, approved equivalent of that profile, you can check the caller with 
 
 ```bash
 aws sts get-caller-identity \
-  --profile release-inspector \
+  --profile devops-engg \
   --query '{Account:Account,Arn:Arn}' \
   --output json \
   --no-cli-pager
@@ -292,7 +292,7 @@ Illustrative output
 ```json
 {
   "Account": "111111111111",
-  "Arn": "arn:aws:sts::111111111111:assumed-role/ReleaseInspector/inspection-1842"
+  "Arn": "arn:aws:sts::111111111111:assumed-role/devops-engg/inspection-1842"
 }
 ```
 
@@ -315,7 +315,7 @@ The CLI profile handles these values for you. Keep credential responses and cach
 
 ## 7. Why a two-hour session request can fail
 
-The operator is already using temporary credentials from `ReleaseOperator`. Using those credentials to assume `ReleaseInspector` is **role chaining**.
+The operator is already using temporary credentials from `ReleaseOperator`. Using those credentials to assume `devops-engg` is **role chaining**.
 
 | Setting or scenario | Duration |
 |---|---|
@@ -361,7 +361,7 @@ Before running it, predict each result.
 
 | Change | Expected result |
 |---|---|
-| Both sides permit assumption and the inspector reads v42 | Read succeeds in the model |
+| Both sides permit assumption and the `devops-engg` session reads v42 | Read succeeds in the model |
 | Remove the source grant | No target session |
 | Trust a different source role | No target session |
 | Request two hours through role chaining | Duration rejected |

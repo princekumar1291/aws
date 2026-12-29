@@ -1108,7 +1108,7 @@ They can have different session identities.
 ## 11.5 S3 bucket ARN
 
 ```text
-arn:aws:s3:::example-learning-bucket
+arn:aws:s3:::orders-production-deployments
 ```
 
 The bucket ARN does not include the Region or account ID in this format.

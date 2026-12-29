@@ -10,7 +10,7 @@ A teammate proposes this change.
 {
   "Effect": "Allow",
   "Action": "s3:GetObject",
-  "Resource": "arn:aws:s3:::example-orders-artifacts/releases/*"
+  "Resource": "arn:aws:s3:::orders-production-deployments/releases/*"
 }
 ```
 
@@ -43,14 +43,16 @@ Before opening the policy editor, write down what the application actually needs
 | Principal | A session of the `OrdersRuntime` role |
 | API operation | S3 `GetObject` |
 | IAM action | `s3:GetObject` |
-| Bucket | `example-orders-artifacts` |
-| Object key | `releases/v42/app.zip` |
+| Bucket | `orders-production-deployments` |
+| Object key | `releases/v42/orders-service.zip` |
 | Transport | HTTPS, so `aws:SecureTransport` is true |
+
+Read the S3 path from left to right. The fictional bucket `orders-production-deployments` holds deployments for the Orders service in production. The prefix `releases/v42/` identifies release 42, and `orders-service.zip` is the deployable archive.
 
 The resource for this request is the **object ARN**.
 
 ```text
-arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip
+arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip
 ```
 
 The application already knows the key. It can request that object directly. It has no requirement to browse the bucket, upload a replacement or delete an older release.
@@ -76,15 +78,15 @@ Here is the complete **identity-based policy** for our fictional runtime role. T
       "Effect": "Allow",
       "Action": "s3:GetObject",
       "Resource": [
-        "arn:aws:s3:::example-orders-artifacts/releases/v41/app.zip",
-        "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip"
+        "arn:aws:s3:::orders-production-deployments/releases/v41/orders-service.zip",
+        "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip"
       ]
     },
     {
       "Sid": "DenyInsecureReleaseReads",
       "Effect": "Deny",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::example-orders-artifacts/releases/*",
+      "Resource": "arn:aws:s3:::orders-production-deployments/releases/*",
       "Condition": {
         "Bool": {
           "aws:SecureTransport": "false"
@@ -211,9 +213,9 @@ An engineer runs a bucket listing and gets `AccessDenied`. The application downl
 Compare the resource shapes.
 
 ```text
-Bucket       arn:aws:s3:::example-orders-artifacts
-All objects  arn:aws:s3:::example-orders-artifacts/*
-One object   arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip
+Bucket       arn:aws:s3:::orders-production-deployments
+All objects  arn:aws:s3:::orders-production-deployments/*
+One object   arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip
 ```
 
 The trailing `/*` changes the resource being matched. It does not include the bucket itself. Also, the API operation and IAM action can have different names. Searching for an `s3:ListObjectsV2` permission will lead you in the wrong direction.
@@ -224,7 +226,7 @@ If the application genuinely needs to discover releases, design a separate `s3:L
 
 ### 6.1 Release number versus S3 version ID
 
-In `releases/v42/app.zip`, the characters `v42` are part of the key chosen by your deployment process. A request for a specific S3 object version using `versionId` generally requires `s3:GetObjectVersion`. These are different ways of identifying content.
+In `releases/v42/orders-service.zip`, the characters `v42` are part of the key chosen by your deployment process. A request for a specific S3 object version using `versionId` generally requires `s3:GetObjectVersion`. These are different ways of identifying content.
 
 An exact key grant also does not guarantee immutable content. If the publisher replaces the bytes at that key, the runtime can read the new current contents under the same permission. [S3 GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
 
@@ -239,8 +241,8 @@ Suppose you want the runtime to read a release and upload a report. A reviewer s
   "Effect": "Allow",
   "Action": ["s3:GetObject", "s3:PutObject"],
   "Resource": [
-    "arn:aws:s3:::example-orders-artifacts/releases/v42/app.zip",
-    "arn:aws:s3:::example-orders-artifacts/reports/result.json"
+    "arn:aws:s3:::orders-production-deployments/releases/v42/orders-service.zip",
+    "arn:aws:s3:::orders-production-deployments/reports/deployment-status.json"
   ]
 }
 ```

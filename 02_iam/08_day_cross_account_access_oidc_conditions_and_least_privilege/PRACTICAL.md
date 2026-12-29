@@ -140,11 +140,11 @@ import json, re
 raw = Path("DOCS.md").read_text()
 policy = json.loads(re.findall(r"^```json\n(.*?)\n```", raw, re.M | re.S)[2])
 prod = policy["Statement"][0]
-stage = dict(prod, Resource="arn:aws:s3:::example-orders-stage/releases/*")
-prod_bucket = "arn:aws:s3:::example-orders-artifacts/"
-stage_bucket = "arn:aws:s3:::example-orders-stage/"
-new = "releases/v43/app.zip"
-old = "releases/v42/app.zip"
+stage = dict(prod, Resource="arn:aws:s3:::orders-staging-deployments/releases/*")
+prod_bucket = "arn:aws:s3:::orders-production-deployments/"
+stage_bucket = "arn:aws:s3:::orders-staging-deployments/"
+new = "releases/v43/orders-service.zip"
+old = "releases/v42/orders-service.zip"
 existing = {prod_bucket + old}
 
 def decide(statement, action, arn):
@@ -162,7 +162,7 @@ cases = [
     ("stage to prod", stage, put, prod_bucket + new, "DENY"),
     ("prod to stage", prod, put, stage_bucket + new, "DENY"),
     ("reports", prod, put, prod_bucket + "reports/payroll.csv", "DENY"),
-    ("similar prefix", prod, put, prod_bucket + "releases-old/app.zip", "DENY"),
+    ("similar prefix", prod, put, prod_bucket + "releases-old/orders-service.zip", "DENY"),
     ("delete", prod, "s3:DeleteObject", prod_bucket + old, "DENY"),
     ("existing key", prod, put, prod_bucket + old, "ALLOW replacement"),
 ]
